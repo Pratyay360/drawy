@@ -146,12 +146,13 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
                         appState: getPersistentAppState(sanitizedAppState),
                     };
 
-                    if (excalidrawAPI) {
+                    const api = useCanvasStore.getState().excalidrawAPI;
+                    if (api) {
                         if (resolvedFiles && Object.keys(resolvedFiles).length > 0) {
-                            excalidrawAPI.addFiles(Object.values(resolvedFiles));
+                            api.addFiles(Object.values(resolvedFiles));
                         }
                         // SAFETY: sanitizedAppState is Partial<AppState> produced by sanitizeExcalidrawAppState.
-                        excalidrawAPI.updateScene({
+                        api.updateScene({
                             elements: resolvedElements,
                             appState: {
                                 ...sanitizedAppState,
@@ -182,7 +183,6 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
             }
         },
         [
-            excalidrawAPI,
             navigate,
             setCanvasData,
             setElements,
@@ -193,27 +193,90 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
         ],
     );
 
+    // Excalidraw invokes `excalidrawAPI` inside its constructor (render phase);
+    // defer updating Zustand so we never update CanvasEditor mid-render.
+    const handleExcalidrawAPI = useCallback(
+        (api: import("@excalidraw/excalidraw/types").ExcalidrawImperativeAPI) => {
+            if (useCanvasStore.getState().excalidrawAPI === api) return;
+            queueMicrotask(() => {
+                if (useCanvasStore.getState().excalidrawAPI !== api) {
+                    setExcalidrawAPI(api);
+                }
+            });
+        },
+        [setExcalidrawAPI],
+    );
+
     useEffect(() => {
         if (!id) return;
         setSaveStatus("saved");
-        const isInitialMount = !excalidrawAPI;
+        const isInitialMount = !useCanvasStore.getState().excalidrawAPI;
         void fetchCanvas(id, isInitialMount);
-    }, [id, excalidrawAPI, fetchCanvas, setSaveStatus]);
+    }, [id, fetchCanvas, setSaveStatus]);
 
     // --- Subscribe to canvas events ---
     useEffect(() => {
-        const refreshCanvas = () => {
-            if (!id) return;
-            void fetchCanvas(id, false);
-        };
+        return subscribeCanvasEvents((detail) => {
+            if (!id || detail.canvasId !== id) return;
 
-        addEventListener("canvas-updated", refreshCanvas);
-        const unsubscribe = subscribeCanvasEvents(refreshCanvas);
-        return () => {
-            removeEventListener("canvas-updated", refreshCanvas);
-            unsubscribe();
-        };
-    }, [id, fetchCanvas]);
+            if (detail.kind === "saved") {
+                // The saving tab already has the latest scene, and connected
+                // tabs receive `saved` via CanvasRealtime (`rt.onSaved`).
+                if (
+                    detail.fromOtherTab &&
+                    !realtimeRef.current?.isConnected() &&
+                    Date.now() - lastLocalEditRef.current >= 4000
+                ) {
+                    void fetchCanvas(id, false);
+                }
+                return;
+            }
+
+            if (detail.kind === "deleted") {
+                void navigate({ to: "/" });
+                return;
+            }
+
+            if (detail.kind === "renamed" && detail.title !== undefined) {
+                const current = useCanvasStore.getState().canvasData;
+                if (current && current.id === id) {
+                    setCanvasData({
+                        ...current,
+                        title: detail.title,
+                        updatedAt: detail.updatedAt ?? current.updatedAt,
+                    });
+                }
+                return;
+            }
+
+            if (detail.kind === "shared") {
+                void loadCanvas(id)
+                    .then((data) => {
+                        if (!data) return;
+                        const current = useCanvasStore.getState().canvasData;
+                        if (!current || current.id !== id) return;
+                        setCanvasData({
+                            ...current,
+                            sharedWith: data.sharedWith,
+                            isPublic: data.isPublic,
+                            updatedAt: data.updatedAt,
+                        });
+                    })
+                    .catch((error) => {
+                        console.error("Failed to refresh canvas sharing metadata:", error);
+                    });
+                return;
+            }
+
+            if (detail.kind === "restored") {
+                void fetchCanvas(id, false).then(() => {
+                    if (!detail.fromOtherTab) {
+                        realtimeRef.current?.broadcastSaved();
+                    }
+                });
+            }
+        });
+    }, [id, fetchCanvas, navigate, setCanvasData]);
 
     // --- Realtime sync ---
     useEffect(() => {
@@ -322,7 +385,7 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
         setCanvasData,
         setElements,
         setAppState,
-        setExcalidrawAPI,
+        setExcalidrawAPI: handleExcalidrawAPI,
         setSaveStatus,
         setIsEditingTitle: useCanvasStore.getState().setIsEditingTitle,
         setTitleInput: useCanvasStore.getState().setTitleInput,

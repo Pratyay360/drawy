@@ -48,9 +48,6 @@ export function ShareCanvasModal() {
     const onOpenChange = (open: boolean) => {
         if (!open) closeShareCanvas();
     };
-    const onShareChange = () => {
-        globalThis.dispatchEvent(new Event("canvas-updated"));
-    };
 
     const loadUsers = useCallback(async () => {
         try {
@@ -81,7 +78,6 @@ export function ShareCanvasModal() {
         try {
             await shareCanvas(canvasId, username);
             setShareTargetUser("");
-            onShareChange();
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "Failed to share canvas.";
             setShareErrorMsg(message);
@@ -96,7 +92,6 @@ export function ShareCanvasModal() {
         setShareErrorMsg(null);
         try {
             await unshareCanvas(canvasId, usernameToRemove);
-            onShareChange();
         } catch (error: unknown) {
             throw new Error(`${error}`);
         } finally {
@@ -125,7 +120,6 @@ export function ShareCanvasModal() {
         try {
             await setCanvasPublic(canvasId, next);
             setShareIsPublic(next);
-            onShareChange();
         } catch (error: unknown) {
             const message =
                 error instanceof Error ? error.message : "Failed to update link sharing.";

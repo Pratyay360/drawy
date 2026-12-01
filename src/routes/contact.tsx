@@ -9,6 +9,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MessageCircle } from "lucide-react";
 import { PublicPage } from "#/components/public-page";
 import { CONTACT_URL } from "#/components/site-footer";
+import { canonicalLink } from "#/lib/site";
 
 export const Route = createFileRoute("/contact")({
     head: () => ({
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/contact")({
                 content: "Report a bug, request a feature or ask a question about Drawy.",
             },
         ],
+        links: [canonicalLink("/contact")],
     }),
     component: ContactPage,
 });

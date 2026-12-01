@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Drawy">
+  <rect width="64" height="64" rx="15" fill="#225BFF"/>
+  <g transform="rotate(-45 32 32)">
+    <rect x="25" y="12" width="14" height="28" rx="3" fill="#FDEE8C"/>
+    <path d="M25 40h14L32 56Z" fill="#FFC98D"/>
+    <path d="M29 50h6L32 56Z" fill="#1D1C11"/>
+  </g>
+</svg>

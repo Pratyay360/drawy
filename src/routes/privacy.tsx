@@ -4,6 +4,7 @@ import { VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { PublicPage } from "#/components/public-page";
+import { canonicalLink } from "#/lib/site";
 
 export const Route = createFileRoute("/privacy")({
     head: () => ({
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/privacy")({
                     "How Drawy collects, uses and protects your data. Read the full privacy policy.",
             },
         ],
+        links: [canonicalLink("/privacy")],
     }),
     component: PrivacyPage,
 });

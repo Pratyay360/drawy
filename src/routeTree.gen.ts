@@ -22,8 +22,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as ApiSplatRouteImport } from './routes/api.$'
-import { Route as DocsIndexRouteImport } from './routes/docs/index'
-import { Route as DocsSlugRouteImport } from './routes/docs/$slug'
+import { Route as AssetsSplatRouteImport } from './routes/assets.$'
 import { Route as ViewIdRouteImport } from './routes/view.$id'
 import { Route as AuthenticatedCanvasIdRouteImport } from './routes/_authenticated/canvas/$id'
 import { Route as ApiRpcSplatRouteImport } from './routes/api.rpc.$'
@@ -92,14 +91,9 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
   path: '/api/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DocsIndexRoute = DocsIndexRouteImport.update({
-  id: '/docs/',
-  path: '/docs/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DocsSlugRoute = DocsSlugRouteImport.update({
-  id: '/docs/$slug',
-  path: '/docs/$slug',
+const AssetsSplatRoute = AssetsSplatRouteImport.update({
+  id: '/assets/$',
+  path: '/assets/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ViewIdRoute = ViewIdRouteImport.update({
@@ -131,9 +125,8 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/api/$': typeof ApiSplatRoute
-  '/docs/$slug': typeof DocsSlugRoute
+  '/assets/$': typeof AssetsSplatRoute
   '/view/$id': typeof ViewIdRoute
-  '/docs/': typeof DocsIndexRoute
   '/canvas/$id': typeof AuthenticatedCanvasIdRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
 }
@@ -149,10 +142,9 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/api/$': typeof ApiSplatRoute
-  '/docs/$slug': typeof DocsSlugRoute
+  '/assets/$': typeof AssetsSplatRoute
   '/view/$id': typeof ViewIdRoute
   '/': typeof AuthenticatedIndexRoute
-  '/docs': typeof DocsIndexRoute
   '/canvas/$id': typeof AuthenticatedCanvasIdRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
 }
@@ -170,10 +162,9 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/api/$': typeof ApiSplatRoute
-  '/docs/$slug': typeof DocsSlugRoute
+  '/assets/$': typeof AssetsSplatRoute
   '/view/$id': typeof ViewIdRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
-  '/docs/': typeof DocsIndexRoute
   '/_authenticated/canvas/$id': typeof AuthenticatedCanvasIdRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
 }
@@ -192,9 +183,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/api/$'
-    | '/docs/$slug'
+    | '/assets/$'
     | '/view/$id'
-    | '/docs/'
     | '/canvas/$id'
     | '/api/rpc/$'
   fileRoutesByTo: FileRoutesByTo
@@ -210,10 +200,9 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/api/$'
-    | '/docs/$slug'
+    | '/assets/$'
     | '/view/$id'
     | '/'
-    | '/docs'
     | '/canvas/$id'
     | '/api/rpc/$'
   id:
@@ -230,10 +219,9 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/api/$'
-    | '/docs/$slug'
+    | '/assets/$'
     | '/view/$id'
     | '/_authenticated/'
-    | '/docs/'
     | '/_authenticated/canvas/$id'
     | '/api/rpc/$'
   fileRoutesById: FileRoutesById
@@ -251,9 +239,8 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ApiSplatRoute: typeof ApiSplatRoute
-  DocsSlugRoute: typeof DocsSlugRoute
+  AssetsSplatRoute: typeof AssetsSplatRoute
   ViewIdRoute: typeof ViewIdRoute
-  DocsIndexRoute: typeof DocsIndexRoute
   ApiRpcSplatRoute: typeof ApiRpcSplatRoute
 }
 
@@ -350,18 +337,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/docs/': {
-      id: '/docs/'
-      path: '/docs'
-      fullPath: '/docs/'
-      preLoaderRoute: typeof DocsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/docs/$slug': {
-      id: '/docs/$slug'
-      path: '/docs/$slug'
-      fullPath: '/docs/$slug'
-      preLoaderRoute: typeof DocsSlugRouteImport
+    '/assets/$': {
+      id: '/assets/$'
+      path: '/assets/$'
+      fullPath: '/assets/$'
+      preLoaderRoute: typeof AssetsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/view/$id': {
@@ -415,9 +395,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ApiSplatRoute: ApiSplatRoute,
-  DocsSlugRoute: DocsSlugRoute,
+  AssetsSplatRoute: AssetsSplatRoute,
   ViewIdRoute: ViewIdRoute,
-  DocsIndexRoute: DocsIndexRoute,
   ApiRpcSplatRoute: ApiRpcSplatRoute,
 }
 export const routeTree = rootRouteImport

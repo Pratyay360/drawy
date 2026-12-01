@@ -229,8 +229,8 @@ export const gothicTheme = defineTheme({
             // --color-accent / --color-on-accent (matches the cream badge).
             // Secondary uses the dark-slate "neutral" badge treatment.
             "variant:secondary": {
-                backgroundColor: "var(--color-background-gray)",
-                color: "var(--color-text-gray)",
+                backgroundColor: "--color-background-gray",
+                color: "--color-text-gray",
                 borderColor: "transparent",
                 borderWidth: "0",
             },
@@ -242,65 +242,65 @@ export const gothicTheme = defineTheme({
             // Destructive uses the dusty rose bg with dark warm-brown text
             // (matches the red badge).
             "variant:destructive": {
-                backgroundColor: "var(--color-error)",
-                color: "var(--color-text-red)",
+                backgroundColor: "--color-error",
+                color: "--color-text-red",
             },
         },
 
         badge: {
             base: {
-                borderRadius: "var(--radius-element)",
-                fontWeight: "var(--font-weight-medium)",
+                borderRadius: "--radius-element",
+                fontWeight: "--font-weight-medium",
             },
             "variant:info": {
-                backgroundColor: "var(--color-background-blue)",
-                color: "var(--color-text-blue)",
+                backgroundColor: "--color-background-blue",
+                color: "--color-text-blue",
             },
             "variant:neutral": {
-                backgroundColor: "var(--color-background-gray)",
-                color: "var(--color-text-gray)",
+                backgroundColor: "--color-background-gray",
+                color: "--color-text-gray",
             },
             "variant:success": {
-                backgroundColor: "var(--color-background-green)",
-                color: "var(--color-text-green)",
+                backgroundColor: "--color-background-green",
+                color: "--color-text-green",
             },
             "variant:warning": {
-                backgroundColor: "var(--color-background-yellow)",
-                color: "var(--color-text-yellow)",
+                backgroundColor: "--color-background-yellow",
+                color: "--color-text-yellow",
             },
             "variant:error": {
-                backgroundColor: "var(--color-background-red)",
-                color: "var(--color-text-red)",
+                backgroundColor: "--color-background-red",
+                color: "--color-text-red",
             },
         },
 
         banner: {
             base: {
-                borderRadius: "var(--radius-element)",
+                borderRadius: "--radius-element",
             },
             "status:info": {
-                backgroundColor: "var(--color-background-blue)",
-                "--color-text-primary": "var(--color-text-blue)",
-                "--color-text-secondary": "var(--color-text-blue)",
-                "--color-accent": "var(--color-text-blue)",
+                backgroundColor: "--color-background-blue",
+                "--color-text-primary": "--color-text-blue",
+                "--color-text-secondary": "--color-text-blue",
+                "--color-accent": "--color-text-blue",
             },
             "status:success": {
-                backgroundColor: "var(--color-background-green)",
-                "--color-text-primary": "var(--color-text-green)",
-                "--color-text-secondary": "var(--color-text-green)",
-                "--color-success": "var(--color-text-green)",
+                backgroundColor: "--color-background-green",
+                "--color-text-primary": "--color-text-green",
+                "--color-text-secondary": "--color-text-green",
+                "--color-success": "--color-text-green",
             },
             "status:warning": {
-                backgroundColor: "var(--color-background-yellow)",
-                "--color-text-primary": "var(--color-text-yellow)",
-                "--color-text-secondary": "var(--color-text-yellow)",
-                "--color-warning": "var(--color-text-yellow)",
+                backgroundColor: "--color-background-yellow",
+                "--color-text-primary": "--color-text-yellow",
+                "--color-text-secondary": "--color-text-yellow",
+                "--color-warning": "--color-text-yellow",
             },
             "status:error": {
-                backgroundColor: "var(--color-background-red)",
-                "--color-text-primary": "var(--color-text-red)",
-                "--color-text-secondary": "var(--color-text-red)",
-                "--color-error": "var(--color-text-red)",
+                backgroundColor: "--color-background-red",
+                "--color-text-primary": "--color-text-red",
+                "--color-text-secondary": "--color-text-red",
+                "--color-error": "--color-text-red",
             },
         },
 
@@ -312,56 +312,56 @@ export const gothicTheme = defineTheme({
             // Categorical variants — flip --color-text-primary so child
             // XDSText labels stay readable against the dusty pastel bg.
             "variant:blue": {
-                "--color-text-primary": "var(--color-text-blue)",
-                "--color-text-secondary": "var(--color-text-blue)",
+                "--color-text-primary": "--color-text-blue",
+                "--color-text-secondary": "--color-text-blue",
             },
             "variant:cyan": {
-                "--color-text-primary": "var(--color-text-cyan)",
-                "--color-text-secondary": "var(--color-text-cyan)",
+                "--color-text-primary": "--color-text-cyan",
+                "--color-text-secondary": "--color-text-cyan",
             },
             "variant:gray": {
-                "--color-text-primary": "var(--color-text-gray)",
-                "--color-text-secondary": "var(--color-text-gray)",
+                "--color-text-primary": "--color-text-gray",
+                "--color-text-secondary": "--color-text-gray",
             },
             "variant:green": {
-                "--color-text-primary": "var(--color-text-green)",
-                "--color-text-secondary": "var(--color-text-green)",
+                "--color-text-primary": "--color-text-green",
+                "--color-text-secondary": "--color-text-green",
             },
             "variant:orange": {
-                "--color-text-primary": "var(--color-text-orange)",
-                "--color-text-secondary": "var(--color-text-orange)",
+                "--color-text-primary": "--color-text-orange",
+                "--color-text-secondary": "--color-text-orange",
             },
             "variant:pink": {
-                "--color-text-primary": "var(--color-text-pink)",
-                "--color-text-secondary": "var(--color-text-pink)",
+                "--color-text-primary": "--color-text-pink",
+                "--color-text-secondary": "--color-text-pink",
             },
             "variant:purple": {
-                "--color-text-primary": "var(--color-text-purple)",
-                "--color-text-secondary": "var(--color-text-purple)",
+                "--color-text-primary": "--color-text-purple",
+                "--color-text-secondary": "--color-text-purple",
             },
             "variant:red": {
-                "--color-text-primary": "var(--color-text-red)",
-                "--color-text-secondary": "var(--color-text-red)",
+                "--color-text-primary": "--color-text-red",
+                "--color-text-secondary": "--color-text-red",
             },
             "variant:teal": {
-                "--color-text-primary": "var(--color-text-teal)",
-                "--color-text-secondary": "var(--color-text-teal)",
+                "--color-text-primary": "--color-text-teal",
+                "--color-text-secondary": "--color-text-teal",
             },
             "variant:yellow": {
-                "--color-text-primary": "var(--color-text-yellow)",
-                "--color-text-secondary": "var(--color-text-yellow)",
+                "--color-text-primary": "--color-text-yellow",
+                "--color-text-secondary": "--color-text-yellow",
             },
         },
 
         section: {
             base: {
-                padding: "var(--spacing-3)",
+                padding: "--spacing-3",
             },
         },
 
         field: {
             base: {
-                borderRadius: "var(--radius-element)",
+                borderRadius: "--radius-element",
             },
         },
 

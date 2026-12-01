@@ -93,14 +93,38 @@ export function useCanvasHandlers({
             if (currentLoading || currentChanging) return;
 
             let filesChanged = false;
-            let currentFiles = filesRef.current;
+            let hasPendingDataUrls = false;
+            const currentFiles: BinaryFiles = { ...filesRef.current };
 
-            if (newFiles && Object.keys(newFiles).length > 0) {
-                currentFiles = { ...currentFiles, ...newFiles };
+            if (newFiles) {
+                for (const [fileId, file] of Object.entries(newFiles)) {
+                    if (!file) continue;
+                    const existing = currentFiles[fileId];
+                    // Never overwrite an already-uploaded asset URL with Excalidraw's
+                    // in-memory data: URL copy from `this.files`.
+                    const isStaleDataCopy =
+                        existing != null &&
+                        !existing.dataURL?.startsWith("data:") &&
+                        file.dataURL?.startsWith("data:");
+                    if (isStaleDataCopy) continue;
+
+                    if (
+                        !existing ||
+                        existing.dataURL !== file.dataURL ||
+                        existing.mimeType !== file.mimeType
+                    ) {
+                        currentFiles[fileId] = file;
+                        filesChanged = true;
+                        if (file.dataURL?.startsWith("data:")) {
+                            hasPendingDataUrls = true;
+                        }
+                    }
+                }
+            }
+
+            if (filesChanged) {
                 filesRef.current = currentFiles;
-                filesChanged = true;
-
-                if (id) {
+                if (id && hasPendingDataUrls) {
                     void uploadPendingAssets(id, currentFiles, uploadCanvasAsset).then(
                         ({ updatedFiles, hasNewUploads }) => {
                             if (hasNewUploads) {

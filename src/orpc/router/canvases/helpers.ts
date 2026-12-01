@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/server";
 import { desc, eq, inArray } from "drizzle-orm";
-import { db } from "#/lib/db";
+import { getDb } from "#/lib/db";
 import type { Canvas } from "#/lib/db/schema";
 import { canvasVersions } from "#/lib/db/schema";
 import { CanvasAppStateSchema, SharedWithFieldSchema } from "./types";
@@ -12,13 +12,19 @@ export function parseCanvasAppState(raw: unknown): { sharedWith: string[] } {
     return shared.success ? shared.data : { sharedWith: [] };
 }
 
-export function toMeta(row: Canvas, currentUser?: string) {
+export function toMeta(
+    row: Pick<
+        Canvas,
+        "id" | "title" | "createdAt" | "updatedAt" | "userId" | "appState" | "isPublic"
+    >,
+    currentUser?: string,
+) {
     const shared = parseCanvasAppState(row.appState).sharedWith;
     return {
         id: row.id,
         title: row.title,
-        createdAt: row.createdAt?.toISOString() ?? "",
-        updatedAt: row.updatedAt?.toISOString() ?? "",
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
         owner: row.userId || "Anonymous",
         isOwner: currentUser ? row.userId === currentUser : false,
         sharedWith: shared,
@@ -49,10 +55,11 @@ export async function recordVersionSnapshot(
     snapshot: {
         title: string;
         elements: unknown;
-        appState: unknown;
+        appState: Record<string, unknown>;
         createdBy?: string;
     },
 ) {
+    const db = getDb();
     try {
         await db.insert(canvasVersions).values({
             canvasId,
@@ -72,7 +79,8 @@ export async function recordVersionSnapshot(
             .where(eq(canvasVersions.canvasId, canvasId))
             .orderBy(desc(canvasVersions.createdAt))
             .offset(VERSION_RETENTION_LIMIT)
-            .limit(200);
+            // D1 allows 100 bound parameters per statement.
+            .limit(50);
         const staleIds = stale.map((v) => v.id);
         // drizzle-orm `delete` has no LIMIT; trim stale rows by id.
         if (staleIds.length > 0) {
@@ -89,10 +97,11 @@ export async function maybeRecordPeriodicVersion(
     snapshot: {
         title: string;
         elements: unknown;
-        appState: unknown;
+        appState: Record<string, unknown>;
         createdBy?: string;
     },
 ) {
+    const db = getDb();
     try {
         const [latest] = await db
             .select({ createdAt: canvasVersions.createdAt })

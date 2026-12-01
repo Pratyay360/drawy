@@ -10,7 +10,7 @@ export const CONTACT_URL = "https://app.youform.com/forms/moki0tve";
 
 /** Product and support destinations. */
 const PRIMARY_LINKS = [
-    { label: "Docs", href: "/docs" },
+    { label: "Docs", href: "https://pratyay360.github.io/drawy/" },
     { label: "About", href: "/about" },
     { label: "Help", href: "/help" },
     { label: "Changelog", href: "/changelog" },

@@ -8,8 +8,7 @@ import { PenTool } from "lucide-react";
 
 /** Public destinations surfaced in the top navigation. */
 const NAV_ITEMS = [
-    { label: "Docs", href: "/docs" },
-    { label: "About", href: "/about" },
+    { label: "Docs", href: "https://pratyay360.github.io/drawy/" },
     { label: "Help", href: "/help" },
 ] as const;
 

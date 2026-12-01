@@ -23,7 +23,7 @@ import {
     Share2,
     Upload,
 } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useRef } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef } from "react";
 import { getCurrentUser } from "#/lib/session";
 import { useCanvasStore } from "#/stores/canvas";
 import { useUIStore } from "#/stores/ui";
@@ -45,6 +45,8 @@ import { useCanvasLifecycle } from "./use-canvas-lifecycle";
 const RealtimeCursors = lazy(() =>
     import("../realtime-cursors").then((m) => ({ default: m.RealtimeCursors })),
 );
+
+const NOOP_POINTER_UPDATE = () => {};
 
 interface CanvasEditorProps {
     id: string;
@@ -202,7 +204,6 @@ export function CanvasEditor({ id, username: propUsername }: CanvasEditorProps) 
                 });
             }
             setIsEditingTitle(false);
-            globalThis.dispatchEvent(new Event("canvas-updated"));
         } catch (error) {
             console.error("Failed to update title:", error);
         }
@@ -219,6 +220,79 @@ export function CanvasEditor({ id, username: propUsername }: CanvasEditorProps) 
         },
         [handleTitleSave, lifecycle.canvasData?.title, setTitleInput, setIsEditingTitle],
     );
+
+    const excalidrawChildren = useMemo(() => {
+        const mod = lifecycle.excalidrawModule;
+        if (!mod) return null;
+        return (
+            <>
+                <mod.MainMenu>
+                    <mod.MainMenu.DefaultItems.ClearCanvas />
+                    <mod.MainMenu.Separator />
+                    <mod.MainMenu.Item
+                        onSelect={handlers.handleExportToJSON}
+                        icon={<Icon icon={Download} size="sm" />}
+                    >
+                        Export File (.excalidraw)
+                    </mod.MainMenu.Item>
+                    <mod.MainMenu.Item
+                        onSelect={handlers.handleImportFromJSON}
+                        icon={<Icon icon={Upload} size="sm" />}
+                    >
+                        Import File (.excalidraw)
+                    </mod.MainMenu.Item>
+                    <mod.MainMenu.Separator />
+                    <mod.MainMenu.Item
+                        onSelect={handlers.handleExportToPNG}
+                        icon={<Icon icon={Image} size="sm" />}
+                    >
+                        Export as PNG
+                    </mod.MainMenu.Item>
+                    <mod.MainMenu.Item
+                        onSelect={handlers.handleExportToSVG}
+                        icon={<Icon icon={FileCode} size="sm" />}
+                    >
+                        Export as SVG
+                    </mod.MainMenu.Item>
+                    <mod.MainMenu.Separator />
+                    <mod.MainMenu.DefaultItems.Help />
+                </mod.MainMenu>
+                <mod.WelcomeScreen>
+                    <mod.WelcomeScreen.Center>
+                        <mod.WelcomeScreen.Center.Logo>
+                            <Icon icon={PenTool} size="lg" />
+                        </mod.WelcomeScreen.Center.Logo>
+                        <mod.WelcomeScreen.Center.Heading>Drawy</mod.WelcomeScreen.Center.Heading>
+                        <mod.WelcomeScreen.Center.MenuItemHelp />
+                        <Text type="supporting" justify="center">
+                            Sketch, add shapes, or use templates. Changes save automatically.
+                        </Text>
+                    </mod.WelcomeScreen.Center>
+                </mod.WelcomeScreen>
+
+                <mod.DefaultSidebar>
+                    <mod.DefaultSidebar.TabTriggers>
+                        <mod.Sidebar.TabTrigger
+                            tab="drawy-libraries"
+                            title="Drawy libraries"
+                            aria-label="Drawy libraries"
+                        >
+                            <Icon icon={Layers} size="sm" />
+                        </mod.Sidebar.TabTrigger>
+                    </mod.DefaultSidebar.TabTriggers>
+                    <mod.Sidebar.Tab tab="drawy-libraries">
+                        <LibraryPanelTab />
+                    </mod.Sidebar.Tab>
+                </mod.DefaultSidebar>
+            </>
+        );
+    }, [
+        lifecycle.excalidrawModule,
+        handlers.handleExportToJSON,
+        handlers.handleImportFromJSON,
+        handlers.handleExportToPNG,
+        handlers.handleExportToSVG,
+    ]);
 
     // --- Loading / error states (slow-network aware) ---
     if (lifecycle.loading) {
@@ -384,7 +458,7 @@ export function CanvasEditor({ id, username: propUsername }: CanvasEditorProps) 
                                         excalidrawAPI={lifecycle.setExcalidrawAPI}
                                         theme={mode}
                                         isCollaborating
-                                        onPointerUpdate={() => {}}
+                                        onPointerUpdate={NOOP_POINTER_UPDATE}
                                         initialData={{
                                             elements: lifecycle.elements,
                                             appState: lifecycle.appState,
@@ -396,67 +470,7 @@ export function CanvasEditor({ id, username: propUsername }: CanvasEditorProps) 
                                         onChange={handlers.handleExcalidrawChange}
                                         onLibraryChange={handleLibraryChange}
                                     >
-                                        <lifecycle.excalidrawModule.MainMenu>
-                                            <lifecycle.excalidrawModule.MainMenu.DefaultItems.ClearCanvas />
-                                            <lifecycle.excalidrawModule.MainMenu.Separator />
-                                            <lifecycle.excalidrawModule.MainMenu.Item
-                                                onSelect={handlers.handleExportToJSON}
-                                                icon={<Icon icon={Download} size="sm" />}
-                                            >
-                                                Export File (.excalidraw)
-                                            </lifecycle.excalidrawModule.MainMenu.Item>
-                                            <lifecycle.excalidrawModule.MainMenu.Item
-                                                onSelect={handlers.handleImportFromJSON}
-                                                icon={<Icon icon={Upload} size="sm" />}
-                                            >
-                                                Import File (.excalidraw)
-                                            </lifecycle.excalidrawModule.MainMenu.Item>
-                                            <lifecycle.excalidrawModule.MainMenu.Separator />
-                                            <lifecycle.excalidrawModule.MainMenu.Item
-                                                onSelect={handlers.handleExportToPNG}
-                                                icon={<Icon icon={Image} size="sm" />}
-                                            >
-                                                Export as PNG
-                                            </lifecycle.excalidrawModule.MainMenu.Item>
-                                            <lifecycle.excalidrawModule.MainMenu.Item
-                                                onSelect={handlers.handleExportToSVG}
-                                                icon={<Icon icon={FileCode} size="sm" />}
-                                            >
-                                                Export as SVG
-                                            </lifecycle.excalidrawModule.MainMenu.Item>
-                                            <lifecycle.excalidrawModule.MainMenu.Separator />
-                                            <lifecycle.excalidrawModule.MainMenu.DefaultItems.Help />
-                                        </lifecycle.excalidrawModule.MainMenu>
-                                        <lifecycle.excalidrawModule.WelcomeScreen>
-                                            <lifecycle.excalidrawModule.WelcomeScreen.Center>
-                                                <lifecycle.excalidrawModule.WelcomeScreen.Center.Logo>
-                                                    <Icon icon={PenTool} size="lg" />
-                                                </lifecycle.excalidrawModule.WelcomeScreen.Center.Logo>
-                                                <lifecycle.excalidrawModule.WelcomeScreen.Center.Heading>
-                                                    Drawy
-                                                </lifecycle.excalidrawModule.WelcomeScreen.Center.Heading>
-                                                <lifecycle.excalidrawModule.WelcomeScreen.Center.MenuItemHelp />
-                                                <Text type="supporting" justify="center">
-                                                    Sketch, add shapes, or use templates. Changes
-                                                    save automatically.
-                                                </Text>
-                                            </lifecycle.excalidrawModule.WelcomeScreen.Center>
-                                        </lifecycle.excalidrawModule.WelcomeScreen>
-
-                                        <lifecycle.excalidrawModule.DefaultSidebar>
-                                            <lifecycle.excalidrawModule.DefaultSidebar.TabTriggers>
-                                                <lifecycle.excalidrawModule.Sidebar.TabTrigger
-                                                    tab="drawy-libraries"
-                                                    title="Drawy libraries"
-                                                    aria-label="Drawy libraries"
-                                                >
-                                                    <Icon icon={Layers} size="sm" />
-                                                </lifecycle.excalidrawModule.Sidebar.TabTrigger>
-                                            </lifecycle.excalidrawModule.DefaultSidebar.TabTriggers>
-                                            <lifecycle.excalidrawModule.Sidebar.Tab tab="drawy-libraries">
-                                                <LibraryPanelTab />
-                                            </lifecycle.excalidrawModule.Sidebar.Tab>
-                                        </lifecycle.excalidrawModule.DefaultSidebar>
+                                        {excalidrawChildren}
                                     </lifecycle.excalidrawModule.Excalidraw>
                                 ) : lifecycle.moduleError ? (
                                     <Center height="100%">

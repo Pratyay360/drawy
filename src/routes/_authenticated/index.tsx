@@ -13,10 +13,21 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Globe, Loader2, PenTool, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Sidebar } from "../../components/sidebar";
-import { type Canvas, createCanvas, deleteCanvas, listCanvases } from "../../services/canvases";
-import { subscribeCanvasEvents } from "../../utils/realtime";
+import {
+    type Canvas,
+    createCanvas,
+    deleteCanvas,
+    listCanvases,
+    subscribeCanvasListUpdates,
+} from "../../services/canvases";
+import { NOINDEX_META } from "#/lib/site";
 
-export const Route = createFileRoute("/_authenticated/")({ component: Home });
+export const Route = createFileRoute("/_authenticated/")({
+    head: () => ({
+        meta: [{ title: "Your drawings — Drawy" }, NOINDEX_META],
+    }),
+    component: Home,
+});
 
 function formatUpdatedAt(iso: string): string {
     const date = new Date(iso);
@@ -79,13 +90,11 @@ function Home() {
 
     useEffect(() => {
         void loadCanvases();
-        const onUpdate = () => void loadCanvases();
-        addEventListener("canvas-updated", onUpdate);
-        const unsubscribe = subscribeCanvasEvents(onUpdate);
-        return () => {
-            removeEventListener("canvas-updated", onUpdate);
-            unsubscribe();
-        };
+        return subscribeCanvasListUpdates({
+            getCanvases: () => canvasesRef.current,
+            setCanvases,
+            onRefresh: () => void loadCanvases(),
+        });
     }, [loadCanvases]);
 
     async function handleCreate() {

@@ -23,11 +23,21 @@ export function areAppStatesEqual(a: Partial<AppState>, b: Partial<AppState>): b
 
 export function getPersistentAppState(appState: Partial<AppState>): Partial<AppState> {
     if (!appState) return {};
-    return {
-        viewBackgroundColor: appState.viewBackgroundColor,
-        gridSize: appState.gridSize,
-        zenModeEnabled: appState.zenModeEnabled,
-        gridModeEnabled: appState.gridModeEnabled,
-        viewModeEnabled: appState.viewModeEnabled,
-    };
+    const persistent: Partial<AppState> = {};
+    if (appState.viewBackgroundColor !== undefined) {
+        persistent.viewBackgroundColor = appState.viewBackgroundColor;
+    }
+    if (appState.gridSize !== undefined) {
+        persistent.gridSize = appState.gridSize;
+    }
+    if (appState.zenModeEnabled !== undefined) {
+        persistent.zenModeEnabled = appState.zenModeEnabled;
+    }
+    if (appState.gridModeEnabled !== undefined) {
+        persistent.gridModeEnabled = appState.gridModeEnabled;
+    }
+    if (appState.viewModeEnabled !== undefined) {
+        persistent.viewModeEnabled = appState.viewModeEnabled;
+    }
+    return persistent;
 }

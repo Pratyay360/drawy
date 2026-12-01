@@ -1,119 +1,191 @@
 {
-    "id": "18e2415c-9531-4c61-a15a-8423a3daeac8",
+    "version": "6",
+    "dialect": "sqlite",
+    "id": "e28456d7-af79-4b27-a0eb-c0cde671af08",
     "prevId": "00000000-0000-0000-0000-000000000000",
-    "version": "7",
-    "dialect": "postgresql",
     "tables": {
-        "public.app_users": {
+        "app_users": {
             "name": "app_users",
-            "schema": "",
             "columns": {
                 "username": {
                     "name": "username",
                     "type": "text",
                     "primaryKey": true,
-                    "notNull": true
+                    "notNull": true,
+                    "autoincrement": false
                 },
                 "password_hash": {
                     "name": "password_hash",
                     "type": "text",
                     "primaryKey": false,
-                    "notNull": true
+                    "notNull": true,
+                    "autoincrement": false
                 },
                 "created_at": {
                     "name": "created_at",
-                    "type": "timestamp with time zone",
+                    "type": "integer",
                     "primaryKey": false,
                     "notNull": true,
-                    "default": "now()"
+                    "autoincrement": false
                 }
             },
             "indexes": {},
             "foreignKeys": {},
             "compositePrimaryKeys": {},
             "uniqueConstraints": {},
-            "policies": {},
-            "checkConstraints": {},
-            "isRLSEnabled": false
+            "checkConstraints": {}
         },
-        "public.canvases": {
-            "name": "canvases",
-            "schema": "",
+        "canvas_versions": {
+            "name": "canvas_versions",
             "columns": {
                 "id": {
                     "name": "id",
-                    "type": "uuid",
+                    "type": "text",
                     "primaryKey": true,
                     "notNull": true,
-                    "default": "gen_random_uuid()"
+                    "autoincrement": false
                 },
-                "user_id": {
-                    "name": "user_id",
+                "canvas_id": {
+                    "name": "canvas_id",
                     "type": "text",
                     "primaryKey": false,
-                    "notNull": true
+                    "notNull": true,
+                    "autoincrement": false
                 },
                 "title": {
                     "name": "title",
                     "type": "text",
                     "primaryKey": false,
                     "notNull": true,
+                    "autoincrement": false,
                     "default": "'Untitled'"
                 },
                 "elements": {
                     "name": "elements",
-                    "type": "jsonb",
+                    "type": "text",
                     "primaryKey": false,
                     "notNull": true,
+                    "autoincrement": false,
                     "default": "'[]'"
                 },
                 "app_state": {
                     "name": "app_state",
-                    "type": "jsonb",
+                    "type": "text",
                     "primaryKey": false,
                     "notNull": true,
+                    "autoincrement": false,
+                    "default": "'{}'"
+                },
+                "created_by": {
+                    "name": "created_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "integer",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "canvas_versions_canvas_id_canvases_id_fk": {
+                    "name": "canvas_versions_canvas_id_canvases_id_fk",
+                    "tableFrom": "canvas_versions",
+                    "tableTo": "canvases",
+                    "columnsFrom": ["canvas_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "checkConstraints": {}
+        },
+        "canvases": {
+            "name": "canvases",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "text",
+                    "primaryKey": true,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "user_id": {
+                    "name": "user_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "title": {
+                    "name": "title",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'Untitled'"
+                },
+                "elements": {
+                    "name": "elements",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'[]'"
+                },
+                "app_state": {
+                    "name": "app_state",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
                     "default": "'{}'"
                 },
                 "created_at": {
                     "name": "created_at",
-                    "type": "timestamp with time zone",
+                    "type": "integer",
                     "primaryKey": false,
                     "notNull": true,
-                    "default": "now()"
+                    "autoincrement": false
                 },
                 "updated_at": {
                     "name": "updated_at",
-                    "type": "timestamp with time zone",
+                    "type": "integer",
                     "primaryKey": false,
                     "notNull": true,
-                    "default": "now()"
+                    "autoincrement": false
                 },
-                "shared_with": {
-                    "name": "shared_with",
-                    "type": "text[]",
+                "is_public": {
+                    "name": "is_public",
+                    "type": "integer",
                     "primaryKey": false,
                     "notNull": true,
-                    "default": "'{}'"
+                    "autoincrement": false,
+                    "default": false
                 }
             },
             "indexes": {},
             "foreignKeys": {},
             "compositePrimaryKeys": {},
             "uniqueConstraints": {},
-            "policies": {},
-            "checkConstraints": {},
-            "isRLSEnabled": false
+            "checkConstraints": {}
         }
     },
-    "enums": {},
-    "schemas": {},
-    "sequences": {},
-    "roles": {},
-    "policies": {},
     "views": {},
+    "enums": {},
     "_meta": {
-        "columns": {},
         "schemas": {},
-        "tables": {}
+        "tables": {},
+        "columns": {}
+    },
+    "internal": {
+        "indexes": {}
     }
 }

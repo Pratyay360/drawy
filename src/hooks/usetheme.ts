@@ -9,12 +9,11 @@ const STORAGE_KEY = "drawy-theme";
 
 const SERVER_THEME: ThemeName = "butter";
 const SERVER_MODE: ModePreference = "light";
+const SERVER_SNAPSHOT: ThemeState = {
+    name: SERVER_THEME,
+    modePreference: SERVER_MODE,
+};
 
-/**
- * Resolves a mode preference against the selected theme.
- * Dark-only themes (gothic) force dark regardless of the preference, so the
- * persisted preference survives switching back to a theme with both modes.
- */
 function getEffectiveMode(name: ThemeName, preference: ModePreference): ColorMode {
     if (themeRegistry[name]?.darkOnly) return "dark";
     if (preference === "system") {
@@ -83,7 +82,7 @@ function getSnapshot(): ThemeState {
 }
 
 function getServerSnapshot(): ThemeState {
-    return { name: SERVER_THEME, modePreference: SERVER_MODE };
+    return SERVER_SNAPSHOT;
 }
 
 const listeners = new Set<() => void>();

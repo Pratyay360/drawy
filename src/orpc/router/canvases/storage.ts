@@ -1,11 +1,15 @@
 import { ORPCError } from "@orpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "#/lib/db";
+import { base64ToBytes } from "#/lib/base64";
+import { getDb } from "#/lib/db";
 import { canvases } from "#/lib/db/schema";
-import { s3Upload } from "#/lib/s3";
+import { assetKey, assetUrl, putAsset } from "#/lib/r2";
 import { base } from "../../context";
 import { parseCanvasAppState } from "./helpers";
+
+/** Assets are drawn by Excalidraw, so anything that is not an image is refused. */
+const MIME_TYPE_PATTERN = /^image\/[a-z0-9.+-]+$/i;
 
 export const uploadAsset = base
     .input(
@@ -24,7 +28,7 @@ export const uploadAsset = base
                 message: "Not authenticated",
             });
 
-        const [existing] = await db
+        const [existing] = await getDb()
             .select({ userId: canvases.userId, appState: canvases.appState })
             .from(canvases)
             .where(eq(canvases.id, input.canvasId))
@@ -39,30 +43,41 @@ export const uploadAsset = base
             });
         }
 
+        if (!MIME_TYPE_PATTERN.test(input.mimeType)) {
+            throw new ORPCError("BAD_REQUEST", {
+                message: "Only image uploads are supported.",
+            });
+        }
+
         let cleanBase64 = input.base64Data;
         const commaIdx = cleanBase64.indexOf(",");
         if (commaIdx !== -1) cleanBase64 = cleanBase64.slice(commaIdx + 1);
 
-        const ext = input.mimeType.split("/")[1]?.replace("+xml", "") || "bin";
-        void `/canvas/${input.canvasId}/${input.fileId}.${ext}`;
-        if (!cleanBase64 || cleanBase64.length === 0)
-            throw new ORPCError("BAD_REQUEST", { message: "Empty image data" });
+        if (!cleanBase64) throw new ORPCError("BAD_REQUEST", { message: "Empty image data" });
         if (!/^[A-Za-z0-9+/=_-]+$/.test(cleanBase64.slice(0, 1000))) {
             throw new ORPCError("BAD_REQUEST", {
                 message: "Invalid base64 image data",
             });
         }
-        const buffer = Buffer.from(cleanBase64, "base64");
-        if (buffer.length === 0)
+
+        let bytes: Uint8Array<ArrayBuffer>;
+        try {
+            bytes = base64ToBytes(cleanBase64);
+        } catch {
+            throw new ORPCError("BAD_REQUEST", { message: "Invalid base64 string." });
+        }
+        if (bytes.length === 0)
             throw new ORPCError("BAD_REQUEST", {
                 message: "Invalid base64 string.",
             });
 
-        const url = await s3Upload(buffer);
+        const extension = input.mimeType.split("/")[1]?.replace(/\+xml$/, "") || "bin";
+        const key = assetKey(input.canvasId, input.fileId, extension);
+        await putAsset(key, bytes, input.mimeType);
 
         return {
             fileId: input.fileId,
-            url: `${url}?v=${Date.now()}`,
+            url: `${assetUrl(key)}?v=${Date.now()}`,
             mimeType: input.mimeType,
         };
     });

@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/server";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "#/lib/db";
+import { getDb } from "#/lib/db";
 import { appUsers, canvases } from "#/lib/db/schema";
 import { base } from "../../context";
 import { parseCanvasAppState } from "./helpers";
@@ -14,6 +14,8 @@ export const share = base
             throw new ORPCError("UNAUTHORIZED", {
                 message: "Not authenticated",
             });
+
+        const db = getDb();
         const target = input.targetUsername.trim().toLowerCase();
         if (!target)
             throw new ORPCError("BAD_REQUEST", {
@@ -68,6 +70,8 @@ export const unshare = base
             throw new ORPCError("UNAUTHORIZED", {
                 message: "Not authenticated",
             });
+
+        const db = getDb();
         const target = input.targetUsername.trim().toLowerCase();
 
         const [canvas] = await db
@@ -106,6 +110,8 @@ export const setPublic = base
                 message: "Not authenticated",
             });
 
+        const db = getDb();
+
         const [canvas] = await db
             .select({ userId: canvases.userId })
             .from(canvases)
@@ -126,7 +132,7 @@ export const setPublic = base
     });
 
 export const listUsers = base.output(z.array(z.string())).handler(async ({ context }) => {
-    const rows = await db
+    const rows = await getDb()
         .select({ username: appUsers.username })
         .from(appUsers)
         .orderBy(asc(appUsers.username));

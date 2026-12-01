@@ -9,6 +9,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileDown, MessageCircle, Rocket } from "lucide-react";
 import { PublicPage } from "#/components/public-page";
+import { canonicalLink } from "#/lib/site";
 
 export const Route = createFileRoute("/help")({
     head: () => ({
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/help")({
                     "Answers to common Drawy questions: accounts, autosave, sharing, version history, libraries and exports.",
             },
         ],
+        links: [canonicalLink("/help")],
     }),
     component: HelpPage,
 });

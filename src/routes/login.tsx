@@ -12,11 +12,23 @@ import { LockKeyhole, PenTool, User } from "lucide-react";
 import { useState } from "react";
 import { SiteFooter } from "#/components/site-footer";
 import { getCurrentUser, signIn, signUp } from "#/lib/session";
+import { canonicalLink } from "#/lib/site";
 import { normalizeUsername, usernameError } from "#/lib/username";
 
 type Mode = "signin" | "signup";
 
 export const Route = createFileRoute("/login")({
+    head: () => ({
+        meta: [
+            { title: "Sign in — Drawy" },
+            {
+                name: "description",
+                content:
+                    "Sign in to Drawy or create a free account to draw, collaborate in real time and share canvases.",
+            },
+        ],
+        links: [canonicalLink("/login")],
+    }),
     beforeLoad: async () => {
         const user = await getCurrentUser();
         if (user) throw redirect({ to: "/" });

@@ -4,10 +4,6 @@ import { Check, Monitor, Moon, Palette, Sun } from "lucide-react";
 import { useTheme } from "../hooks/usetheme";
 import { type ThemeName, themeNames, themeRegistry } from "../themes/index.ts";
 
-/**
- * Theme picker: switches the app theme (Butter / Neutral / Gothic) and the
- * color mode (light / dark / system) from the sidebar footer.
- */
 export function ThemeToggle() {
     const { themeName, modePreference, setThemeName, setMode } = useTheme();
     const current = themeRegistry[themeName];

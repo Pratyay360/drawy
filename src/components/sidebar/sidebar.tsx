@@ -15,10 +15,13 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { FileText, Library, Loader2, PenTool, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
 import { useSidebarStore } from "#/stores/sidebar";
-import { subscribeCanvasListChanged } from "#/utils/canvas-realtime";
-import { createCanvas, deleteCanvas, listCanvases } from "../../services/canvases";
+import {
+    createCanvas,
+    deleteCanvas,
+    listCanvases,
+    subscribeCanvasListUpdates,
+} from "../../services/canvases";
 import { requestLibraryBrowse } from "../../services/libraries";
-import { subscribeCanvasEvents } from "../../utils/realtime";
 import { ThemeToggle } from "../theme-toggle";
 import { groupCanvasesByDate } from "./canvas-grouping";
 import { SidebarFooter } from "./sidebar-footer";
@@ -101,16 +104,12 @@ export function Sidebar() {
 
     useEffect(() => {
         void loadCanvases();
-        const onUpdate = () => void loadCanvases();
-        addEventListener("canvas-updated", onUpdate);
-        const unsubscribe = subscribeCanvasEvents(onUpdate);
-        const unsubscribeList = subscribeCanvasListChanged(onUpdate);
-        return () => {
-            removeEventListener("canvas-updated", onUpdate);
-            unsubscribe();
-            unsubscribeList();
-        };
-    }, [loadCanvases]);
+        return subscribeCanvasListUpdates({
+            getCanvases: () => useSidebarStore.getState().canvases,
+            setCanvases,
+            onRefresh: () => void loadCanvases(),
+        });
+    }, [loadCanvases, setCanvases]);
 
     async function handleCreateCanvas() {
         setIsCreating(true);
@@ -123,7 +122,6 @@ export function Sidebar() {
                 minute: "2-digit",
             });
             const newCanvas = await withTimeout(createCanvas(title), 12000, "Create canvas");
-            dispatchEvent(new Event("canvas-updated"));
             void navigate({ to: "/canvas/$id", params: { id: newCanvas.id } });
         } catch (error) {
             console.error("Failed to create canvas:", error);
@@ -139,7 +137,6 @@ export function Sidebar() {
         setDeletingId(canvasId);
         try {
             await withTimeout(deleteCanvas(canvasId), 12000, "Delete canvas");
-            dispatchEvent(new Event("canvas-updated"));
             if (canvasId === currentCanvasId) {
                 void navigate({ to: "/" });
             }

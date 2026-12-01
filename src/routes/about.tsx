@@ -17,17 +17,19 @@ import {
     Users,
 } from "lucide-react";
 import { PublicPage } from "#/components/public-page";
+import { canonicalLink } from "#/lib/site";
 
 export const Route = createFileRoute("/about")({
     head: () => ({
         meta: [
-            { title: "About — Drawy" },
+            { title: "About Drawy" },
             {
                 name: "description",
                 content:
                     "Drawy is a collaborative drawing workspace built on Excalidraw, with real-time multiplayer, version history and shareable links.",
             },
         ],
+        links: [canonicalLink("/about")],
     }),
     component: AboutPage,
 });
@@ -94,8 +96,8 @@ const STACK = [
     "Excalidraw for the canvas and editor",
     "TanStack Start and Router for the app shell and routing",
     "oRPC for the typed API between client and server",
-    "PartyServer for realtime presence and Yjs sync",
-    "Postgres for canvas storage, through Drizzle ORM",
+    "Cloudflare Durable Objects for realtime presence",
+    "D1 for canvas storage and R2 for uploaded assets, through Drizzle ORM",
     "Astryx for the component library and theming",
 ];
 
@@ -107,8 +109,7 @@ function AboutPage() {
                 <Text as="p" type="large">
                     Drawy is a collaborative drawing workspace. You get the full Excalidraw editor,
                     plus the collaboration features it leaves out — live cursors, shared canvases
-                    and version history — running on Cloudflare Durable Objects via
-                    PartyServer.
+                    and version history — running on Cloudflare Durable Objects.
                 </Text>
                 <Text as="p">
                     Everything is saved as you draw, so you can close the tab and pick up exactly

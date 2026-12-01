@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "#/lib/db";
+import { getDb } from "#/lib/db";
 import { canvases } from "#/lib/db/schema";
 import { base } from "../../context";
 import { fail, maybeRecordPeriodicVersion, parseCanvasAppState, toMeta } from "./helpers";
@@ -26,16 +26,14 @@ export const create = base
             throw new ORPCError("UNAUTHORIZED", {
                 message: "Not authenticated",
             });
-        const now = new Date();
-        const rows = await db
+
+        const rows = await getDb()
             .insert(canvases)
             .values({
                 userId: username,
                 title: input.title.trim() || "Untitled",
                 elements: [],
                 appState: { sharedWith: [] },
-                createdAt: now,
-                updatedAt: now,
             })
             .returning();
         const row = rows[0];
@@ -58,6 +56,8 @@ export const save = base
             throw new ORPCError("UNAUTHORIZED", {
                 message: "Not authenticated",
             });
+
+        const db = getDb();
 
         const [existing] = await db
             .select({
@@ -117,6 +117,8 @@ export const rename = base
                 message: "Not authenticated",
             });
 
+        const db = getDb();
+
         const [existing] = await db
             .select({ userId: canvases.userId, appState: canvases.appState })
             .from(canvases)
@@ -148,6 +150,8 @@ export const remove = base
             throw new ORPCError("UNAUTHORIZED", {
                 message: "Not authenticated",
             });
+
+        const db = getDb();
 
         const [existing] = await db
             .select({ userId: canvases.userId })

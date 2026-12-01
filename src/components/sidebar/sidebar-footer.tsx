@@ -7,12 +7,39 @@ import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { LogOut, Mail } from "lucide-react";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { WebsiteCarbonBadge } from "react-websitecarbon-badge";
 import { CONTACT_URL } from "#/components/site-footer";
 import { useTheme } from "#/hooks/usetheme";
 import { getCurrentUser, logout } from "#/lib/session";
 import { useSidebarStore } from "#/stores/sidebar";
+
+/**
+ * WebsiteCarbonBadge runs its fetch inside `useEffect(..., [props])`, so any
+ * parent re-render would re-fetch unless props are memoized.
+ */
+const MemoizedWebsiteCarbonBadge = memo(WebsiteCarbonBadge);
+
+function isPublicCarbonUrl(loc: Location): boolean {
+    if (loc.protocol !== "http:" && loc.protocol !== "https:") return false;
+    const host = loc.hostname.toLowerCase();
+    if (
+        host === "localhost" ||
+        host === "127.0.0.1" ||
+        host === "::1" ||
+        host === "[::1]" ||
+        host === "0.0.0.0" ||
+        host.endsWith(".localhost") ||
+        host.endsWith(".local") ||
+        host.endsWith(".internal")
+    ) {
+        return false;
+    }
+    if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)) {
+        return false;
+    }
+    return true;
+}
 
 export function SidebarFooter() {
     const router = useRouter();
@@ -23,12 +50,14 @@ export function SidebarFooter() {
     const setSigningOut = useSidebarStore((s) => s.setSigningOut);
     const { isCollapsed } = useSideNavCollapse();
     const { mode } = useTheme();
-    // The carbon badge needs a page URL and styled-components cannot render it
-    // on the server, so it only appears once the page is interactive.
+    // The carbon badge needs a publicly reachable URL and styled-components
+    // cannot render it on the server, so skip local/private origins.
     const [carbonUrl, setCarbonUrl] = useState<string | null>(null);
 
     useEffect(() => {
-        setCarbonUrl(window.location.href);
+        if (isPublicCarbonUrl(window.location)) {
+            setCarbonUrl(window.location.href);
+        }
     }, []);
 
     useEffect(() => {
@@ -130,7 +159,7 @@ export function SidebarFooter() {
                     Cookies
                 </Link>
             </HStack>
-            {carbonUrl && <WebsiteCarbonBadge dark={mode === "dark"} url={carbonUrl} />}
+            {carbonUrl && <MemoizedWebsiteCarbonBadge dark={mode === "dark"} url={carbonUrl} />}
         </VStack>
     );
 }

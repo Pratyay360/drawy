@@ -49,12 +49,12 @@
 
 ---
 
-# Introducing Drawy-party (partykit + postgres version of the drawy app)
+# Introducing Drawy (Cloudflare Workers + D1 edition)
 
 A real time collaboration capable drawing app(powered by Excalidraw) which is easy to deploy and self host built with the tech stack you already know.
-A easily selfhostable collaborative whiteboard powered by Excalidraw, PartyKit, and Postgres.
+A easily selfhostable collaborative whiteboard powered by Excalidraw, Durable Objects, and D1.
 Got tired of the single board limitation in excalidraw and wanted something I could actually deploy myself. Though the official Excalidraw Docker image is easy to run,
-but it doesn't provide a collaboration without a paid membership Drawy-Party adds a persistent, collaborative backend using PartyKit and postgres while
+but it doesn't provide a collaboration without a paid membership Drawy adds a persistent, collaborative backend using Durable Objects and D1 while
 keeping Excalidraw as the whiteboard experience. Also, there are several similar alternatives like this, but tbh who wants to spin 2 3
 containers when everything can be compressed into one. Any one can deploy it on Vercel / Netlify like serverless platform..
 The goal is simple: deploy it anywhere, create virtually unlimited boards, and collaborate in real time.
@@ -64,11 +64,11 @@ built with the tech stack you already know.
 
 [![drawy party demo](https://img.youtube.com/vi/CLnAY4AO0yY/hqdefault.jpg)](http://www.youtube.com/watch?v=CLnAY4AO0yY "drawy + partykit")
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPratyay360%2Fdrawy-party&env=VITE_PARTYKIT_URL,PARTYKIT_SECRET,DATABASE_URL,SESSION_SECRET&project-name=drawy-party&repository-name=drawy-party)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPratyay360%2Fdrawy-party&env=VITE_PARTYKIT_URL,PARTYKIT_SECRET,SESSION_SECRET&project-name=drawy-party&repository-name=drawy-party)
 
 [use now](https://drawyparty.pratyay.qzz.io)
 
-## if you want to run it host on your own cloudflare account and bring your own PostgreSQL db with pg pool support preferably and running on Netlify is purely optional, this app is built with [nitro](https://nitro.build/)
+## host it on your own Cloudflare account: D1 for data, R2 for assets, and one Worker for the app and the realtime rooms, built with [nitro](https://nitro.build/)
 
 ## nitro is easy to deploy so no issues [deploy adapter](https://nitro.build/deploy)
 
@@ -80,11 +80,17 @@ configuration.
 
 ```bash
 bun install
-bun run build              # writes .output/server and .output/public
-bunx wrangler secret put DATABASE_URL
+bunx wrangler d1 create drawy            # copy database_id into wrangler.jsonc
+bunx wrangler r2 bucket create drawy-assets
+bun run db:migrate:remote                # apply drizzle migrations to D1
 bunx wrangler secret put SESSION_SECRET
-bun run deploy             # build + wrangler deploy
+bun run build                            # writes .output/server and .output/public
+bun run deploy                           # build + wrangler deploy
 ```
+
+Data lives in D1 (`env.DB`, SQLite via drizzle) and uploaded canvas assets
+live in R2 (`env.FILES`, served from `/assets/*`). Neither needs a connection
+string or an API key; the bindings in `wrangler.jsonc` are enough.
 
 The worker is served from `https://<name>.<your-subdomain>.workers.dev`.
 Variables prefixed with `VITE_` (`VITE_SITE_URL`, optionally
@@ -94,16 +100,13 @@ worker (`/parties/main`, `/parties/rooms`), so clients talk to the app's own
 origin and one `bun run deploy` publishes the app and the collaboration
 backend together.
 
-## partyserver for real time collab because it's free + nice
+## Durable Objects for real time collaboration
 
 With [Excalidraw canvas](https://npmx.dev/package/@excalidraw/excalidraw) with
 [library Suppport](https://libraries.excalidraw.com/?theme=light&sort=default)
 
-Using [partyserver](https://github.com/cloudflare/partykit/tree/main/packages/partyserver)
-(PartyKit's successor) and [sync](https://docs.partykit.io/)
-... you can use any hosting provider if you want to ...
-the rooms run as Durable Objects in your own Cloudflare account, so there is no
-third-party realtime platform in between you and Cloudflare.
+The rooms run as Durable Objects in your own Cloudflare account, so there is
+no third-party realtime platform in between you and Cloudflare.
 
 Host your own version, for privacy and owning your own data also relying on the
 hosted instance is not recommended cz (I am also on the free tier and can go off anytime on
@@ -114,8 +117,8 @@ Refer to `.env.example` for the naming conventions of .env also you can use
 
 tech stack
 
-1. PARTYSERVER ([partyserver](https://github.com/cloudflare/partykit/tree/main/packages/partyserver), the PartyKit successor) + [partysocket](https://github.com/cloudflare/partykit)
-2. POSTGREs ([postgresql](https://www.postgresql.org/)) [for free db connection refer to this article](https://github.com/alexeyfv/awesome-free-postgres)
+1. Durable Objects (Cloudflare) for realtime rooms
+2. D1 (SQLite) for canvas storage and R2 for uploaded assets, through Drizzle ORM
 3. Tanstack start(frontend)
 4. vite-plus + nub (for dependency management)
 

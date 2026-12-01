@@ -4,6 +4,7 @@ import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { PublicPage } from "#/components/public-page";
+import { canonicalLink } from "#/lib/site";
 
 export const Route = createFileRoute("/changelog")({
     head: () => ({
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/changelog")({
                 content: "What changed in Drawy, release by release.",
             },
         ],
+        links: [canonicalLink("/changelog")],
     }),
     component: ChangelogPage,
 });

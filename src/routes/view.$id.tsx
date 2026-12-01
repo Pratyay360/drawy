@@ -6,8 +6,14 @@ import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { type ComponentType, useEffect, useState } from "react";
+import { NOINDEX_META } from "#/lib/site";
 
 export const Route = createFileRoute("/view/$id")({
+    // Share links are unlisted: anyone with the URL can open one, but it should
+    // not turn up in search results.
+    head: () => ({
+        meta: [{ title: "Shared canvas — Drawy" }, NOINDEX_META],
+    }),
     component: PublicCanvasRoute,
 });
 

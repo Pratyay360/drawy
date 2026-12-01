@@ -1,8 +1,7 @@
 import { ORPCError } from "@orpc/server";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "#/lib/db";
-import type { CanvasVersion } from "#/lib/db/schema";
+import { getDb } from "#/lib/db";
 import { canvases, canvasVersions } from "#/lib/db/schema";
 import { base } from "../../context";
 import {
@@ -20,7 +19,7 @@ const versionMetaSchema = z.object({
 });
 
 async function requireReadableCanvas(canvasId: string, username: string | undefined) {
-    const [row] = await db
+    const [row] = await getDb()
         .select({
             userId: canvases.userId,
             appState: canvases.appState,
@@ -39,7 +38,7 @@ async function requireReadableCanvas(canvasId: string, username: string | undefi
 
 async function requireWritableCanvas(canvasId: string, username: string | undefined) {
     if (!username) throw new ORPCError("UNAUTHORIZED", { message: "Not authenticated" });
-    const [row] = await db
+    const [row] = await getDb()
         .select({ userId: canvases.userId, appState: canvases.appState })
         .from(canvases)
         .where(eq(canvases.id, canvasId))
@@ -58,7 +57,7 @@ export const list = base
     .handler(async ({ input, context }) => {
         const username = context.user?.username;
         await requireReadableCanvas(input.canvasId, username);
-        const rows = await db
+        const rows = await getDb()
             .select({
                 id: canvasVersions.id,
                 title: canvasVersions.title,
@@ -72,7 +71,7 @@ export const list = base
         return rows.map((row) => ({
             id: row.id,
             title: row.title,
-            createdAt: row.createdAt?.toISOString() ?? "",
+            createdAt: row.createdAt.toISOString(),
             createdBy: row.createdBy,
         }));
     });
@@ -92,7 +91,7 @@ export const get = base
     .handler(async ({ input, context }) => {
         const username = context.user?.username;
         await requireReadableCanvas(input.canvasId, username);
-        const [row] = await db
+        const [row] = await getDb()
             .select()
             .from(canvasVersions)
             .where(
@@ -103,14 +102,13 @@ export const get = base
             )
             .limit(1);
         if (!row) throw new ORPCError("NOT_FOUND", { message: "Version not found" });
-        const version = row as CanvasVersion;
         return {
-            id: version.id,
-            title: version.title,
-            createdAt: version.createdAt?.toISOString() ?? "",
-            createdBy: version.createdBy,
-            elements: version.elements,
-            appState: version.appState,
+            id: row.id,
+            title: row.title,
+            createdAt: row.createdAt.toISOString(),
+            createdBy: row.createdBy,
+            elements: row.elements,
+            appState: row.appState,
         };
     });
 
@@ -120,7 +118,7 @@ export const restore = base
         const username = context.user?.username;
         await requireWritableCanvas(input.canvasId, username);
 
-        const [snapshotRow] = await db
+        const [snapshotRow] = await getDb()
             .select()
             .from(canvasVersions)
             .where(
@@ -131,9 +129,9 @@ export const restore = base
             )
             .limit(1);
         if (!snapshotRow) throw new ORPCError("NOT_FOUND", { message: "Version not found" });
-        const snapshot = snapshotRow as CanvasVersion;
+        const snapshot = snapshotRow;
 
-        const [canvas] = await db
+        const [canvas] = await getDb()
             .select({ appState: canvases.appState })
             .from(canvases)
             .where(eq(canvases.id, input.canvasId))
@@ -153,7 +151,7 @@ export const restore = base
             files: currentAppState.files ?? {},
         };
 
-        await db
+        await getDb()
             .update(canvases)
             .set({
                 title: snapshot.title,
