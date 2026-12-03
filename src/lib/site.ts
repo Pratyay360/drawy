@@ -1,5 +1,5 @@
 /** Used when `VITE_SITE_URL` is missing or is not a usable absolute URL. */
-const DEFAULT_SITE_URL = "https://drawyparty.pratyay.online";
+const DEFAULT_SITE_URL = "https://drawy.pratyay.online";
 
 /**
  * Resolves the canonical production URL for the Drawy app.
@@ -11,30 +11,30 @@ const DEFAULT_SITE_URL = "https://drawyparty.pratyay.online";
  * links, robots.txt or the sitemap.
  */
 function resolveSiteUrl(): string {
-    const configured: unknown = import.meta.env.VITE_SITE_URL;
-    if (typeof configured === "string") {
-        try {
-            const url = new URL(configured);
-            if (url.protocol === "http:" || url.protocol === "https:") {
-                return `${url.origin}${url.pathname}`.replace(/\/$/, "");
-            }
-        } catch {
-            // Not a URL — fall through to the default.
-        }
+  const configured: unknown = import.meta.env.VITE_SITE_URL;
+  if (typeof configured === "string") {
+    try {
+      const url = new URL(configured);
+      if (url.protocol === "http:" || url.protocol === "https:") {
+        return `${url.origin}${url.pathname}`.replace(/\/$/, "");
+      }
+    } catch {
+      // Not a URL — fall through to the default.
     }
-    return DEFAULT_SITE_URL;
+  }
+  return DEFAULT_SITE_URL;
 }
 
 export const SITE_URL = resolveSiteUrl();
 
 /** Absolute URL for a path on this site, e.g. `siteUrl("/about")`. */
 export function siteUrl(path: string): string {
-    return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 /** `rel="canonical"` tag pointing at `path`, so pages do not compete as duplicates. */
 export function canonicalLink(path: string) {
-    return { rel: "canonical", href: siteUrl(path) } as const;
+  return { rel: "canonical", href: siteUrl(path) } as const;
 }
 
 /**
@@ -42,6 +42,6 @@ export function canonicalLink(path: string) {
  * unlisted `/view` share links, which are reachable only by direct URL.
  */
 export const NOINDEX_META = {
-    name: "robots",
-    content: "noindex, nofollow",
+  name: "robots",
+  content: "noindex, nofollow",
 } as const;

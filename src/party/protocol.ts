@@ -14,10 +14,10 @@ export const MESSAGE_QUERY_AWARENESS = 3;
 
 /** Text frames exchanged over the canvas room. */
 export type SceneTextMessage =
-    | { type: "scene"; payload: { elements: unknown; files?: unknown } }
-    | { type: "saved"; payload?: unknown };
+	| { type: "scene"; payload: { elements: unknown; files?: unknown } }
+	| { type: "saved"; payload?: unknown };
 
 /** Text frames exchanged over the occupancy room. */
 export type RoomsTextMessage =
-    | { type: "rooms"; rooms: Record<string, number> }
-    | { type: "canvas-list-changed" };
+	| { type: "rooms"; rooms: Record<string, number> }
+	| { type: "canvas-list-changed" };

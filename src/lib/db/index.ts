@@ -9,9 +9,11 @@ import * as schema from "./schema";
  * that Cloudflare routes to the database.
  */
 export function getDb() {
-    const { DB } = getEnv();
-    if (!DB) {
-        throw new Error("D1 binding `DB` is missing; add d1_databases to wrangler.jsonc.");
-    }
-    return drizzle(DB, { schema });
+	const { DB } = getEnv();
+	if (!DB) {
+		throw new Error(
+			"D1 binding `DB` is missing; add d1_databases to wrangler.jsonc.",
+		);
+	}
+	return drizzle(DB, { schema });
 }

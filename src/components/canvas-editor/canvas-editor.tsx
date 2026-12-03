@@ -10,18 +10,18 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useNavigate } from "@tanstack/react-router";
 import {
-    ArrowLeft,
-    Download,
-    FileCode,
-    History,
-    Image,
-    Layers,
-    Loader2,
-    Pencil,
-    PenTool,
-    Save,
-    Share2,
-    Upload,
+	ArrowLeft,
+	Download,
+	FileCode,
+	History,
+	Image,
+	Layers,
+	Loader2,
+	Pencil,
+	PenTool,
+	Save,
+	Share2,
+	Upload,
 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef } from "react";
 import { getCurrentUser } from "#/lib/session";
@@ -30,12 +30,12 @@ import { useUIStore } from "#/stores/ui";
 import { useTheme } from "../../hooks/usetheme";
 import { updateCanvasTitle } from "../../services/canvases";
 import {
-    type ExcalidrawLibraryFile,
-    getLibraryAssetUrl,
-    installLibraryItems,
-    onLibraryItemsInstalled,
-    setUserLibrary,
-    toLibraryItems,
+	type ExcalidrawLibraryFile,
+	getLibraryAssetUrl,
+	installLibraryItems,
+	onLibraryItemsInstalled,
+	setUserLibrary,
+	toLibraryItems,
 } from "../../services/libraries";
 import { LibraryPanelTab } from "../library-panel-tab";
 import { Sidebar } from "../sidebar";
@@ -43,470 +43,504 @@ import { useCanvasHandlers } from "./use-canvas-handlers";
 import { useCanvasLifecycle } from "./use-canvas-lifecycle";
 
 const RealtimeCursors = lazy(() =>
-    import("../realtime-cursors").then((m) => ({ default: m.RealtimeCursors })),
+	import("../realtime-cursors").then((m) => ({ default: m.RealtimeCursors })),
 );
 
 const NOOP_POINTER_UPDATE = () => {};
 
+const UI_OPTIONS = {
+	canvasActions: {
+		changeViewBackgroundColor: false,
+	},
+};
+
 interface CanvasEditorProps {
-    id: string;
-    username?: string;
+	id: string;
+	username?: string;
 }
 
-export function CanvasEditor({ id, username: propUsername }: CanvasEditorProps) {
-    const navigate = useNavigate();
-    const { mode } = useTheme();
+export function CanvasEditor({
+	id,
+	username: propUsername,
+}: CanvasEditorProps) {
+	const navigate = useNavigate();
+	const { mode } = useTheme();
 
-    // --- Lifecycle hook (loading, saving, realtime) ---
-    const lifecycle = useCanvasLifecycle({ id });
+	// --- Lifecycle hook (loading, saving, realtime) ---
+	const lifecycle = useCanvasLifecycle({ id });
 
-    // --- Handlers hook (export, import, save, change) ---
-    const handlers = useCanvasHandlers({
-        id,
-        filesRef: lifecycle.filesRef,
-        excalidrawAPI: lifecycle.excalidrawAPI,
-        isSavingRef: lifecycle.isSavingRef,
-        realtimeRef: lifecycle.realtimeRef,
-        applyingRemoteRef: lifecycle.applyingRemoteRef,
-        lastLocalEditRef: lifecycle.lastLocalEditRef,
-        lastSavedData: lifecycle.lastSavedData,
-    });
+	// --- Handlers hook (export, import, save, change) ---
+	const handlers = useCanvasHandlers({
+		id,
+		filesRef: lifecycle.filesRef,
+		excalidrawAPI: lifecycle.excalidrawAPI,
+		isSavingRef: lifecycle.isSavingRef,
+		realtimeRef: lifecycle.realtimeRef,
+		applyingRemoteRef: lifecycle.applyingRemoteRef,
+		lastLocalEditRef: lifecycle.lastLocalEditRef,
+		lastSavedData: lifecycle.lastSavedData,
+	});
 
-    const openShareCanvas = useUIStore((s) => s.openShareCanvas);
-    const openVersionHistory = useUIStore((s) => s.openVersionHistory);
+	const openShareCanvas = useUIStore((s) => s.openShareCanvas);
+	const openVersionHistory = useUIStore((s) => s.openVersionHistory);
 
-    // --- Username initialization ---
-    const setUsername = useCanvasStore((s) => s.setUsername);
-    useEffect(() => {
-        if (propUsername) {
-            setUsername(propUsername);
-            return;
-        }
-        let cancelled = false;
-        void getCurrentUser().then((currentUser) => {
-            if (!cancelled && currentUser?.username) {
-                setUsername(currentUser.username);
-            }
-        });
-        return () => {
-            cancelled = true;
-        };
-    }, [propUsername, setUsername]);
+	// --- Username initialization ---
+	const setUsername = useCanvasStore((s) => s.setUsername);
+	useEffect(() => {
+		if (propUsername) {
+			setUsername(propUsername);
+			return;
+		}
+		let cancelled = false;
+		void getCurrentUser().then((currentUser) => {
+			if (!cancelled && currentUser?.username) {
+				setUsername(currentUser.username);
+			}
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [propUsername, setUsername]);
 
-    // --- Library change handler ---
-    const librarySaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const pendingLibraryRef = useRef<import("@excalidraw/excalidraw/types").LibraryItem[] | null>(
-        null,
-    );
+	// --- Library change handler ---
+	const librarySaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+		null,
+	);
+	const pendingLibraryRef = useRef<
+		import("@excalidraw/excalidraw/types").LibraryItem[] | null
+	>(null);
 
-    const handleLibraryChange = useCallback(
-        (items: readonly import("@excalidraw/excalidraw/types").LibraryItem[]) => {
-            pendingLibraryRef.current = [...items];
-            if (librarySaveTimerRef.current !== null) {
-                globalThis.clearTimeout(librarySaveTimerRef.current);
-            }
-            librarySaveTimerRef.current = globalThis.setTimeout(() => {
-                const toSave = pendingLibraryRef.current;
-                pendingLibraryRef.current = null;
-                if (toSave) void setUserLibrary(toSave);
-            }, 300);
-        },
-        [],
-    );
+	const handleLibraryChange = useCallback(
+		(items: readonly import("@excalidraw/excalidraw/types").LibraryItem[]) => {
+			pendingLibraryRef.current = [...items];
+			if (librarySaveTimerRef.current !== null) {
+				globalThis.clearTimeout(librarySaveTimerRef.current);
+			}
+			librarySaveTimerRef.current = globalThis.setTimeout(() => {
+				const toSave = pendingLibraryRef.current;
+				pendingLibraryRef.current = null;
+				if (toSave) void setUserLibrary(toSave);
+			}, 300);
+		},
+		[],
+	);
 
-    useEffect(() => {
-        return () => {
-            if (librarySaveTimerRef.current !== null) {
-                clearTimeout(librarySaveTimerRef.current);
-                librarySaveTimerRef.current = null;
-            }
-            const toSave = pendingLibraryRef.current;
-            pendingLibraryRef.current = null;
-            if (toSave) void setUserLibrary(toSave);
-        };
-    }, []);
+	useEffect(() => {
+		return () => {
+			if (librarySaveTimerRef.current !== null) {
+				clearTimeout(librarySaveTimerRef.current);
+				librarySaveTimerRef.current = null;
+			}
+			const toSave = pendingLibraryRef.current;
+			pendingLibraryRef.current = null;
+			if (toSave) void setUserLibrary(toSave);
+		};
+	}, []);
 
-    useEffect(() => {
-        if (!lifecycle.excalidrawAPI) return;
-        return onLibraryItemsInstalled((items) => {
-            void lifecycle.excalidrawAPI?.updateLibrary({
-                libraryItems: items,
-                merge: true,
-            });
-        });
-    }, [lifecycle.excalidrawAPI]);
+	useEffect(() => {
+		if (!lifecycle.excalidrawAPI) return;
+		return onLibraryItemsInstalled((items) => {
+			void lifecycle.excalidrawAPI?.updateLibrary({
+				libraryItems: items,
+				merge: true,
+			});
+		});
+	}, [lifecycle.excalidrawAPI]);
 
-    useEffect(() => {
-        if (!lifecycle.excalidrawAPI) return;
+	useEffect(() => {
+		if (!lifecycle.excalidrawAPI) return;
 
-        const rawHash = globalThis.location.hash.replace(/^#/, "");
-        if (!rawHash.includes("addLibrary")) return;
+		const rawHash = globalThis.location.hash.replace(/^#/, "");
+		if (!rawHash.includes("addLibrary")) return;
 
-        const params = new URLSearchParams(rawHash);
-        const rawLibraryUrl = params.get("addLibrary");
-        if (!rawLibraryUrl) return;
+		const params = new URLSearchParams(rawHash);
+		const rawLibraryUrl = params.get("addLibrary");
+		if (!rawLibraryUrl) return;
 
-        // Clear the hash immediately so a refresh doesn't re-import.
-        globalThis.history.replaceState(
-            null,
-            "",
-            globalThis.location.pathname + globalThis.location.search,
-        );
+		// Clear the hash immediately so a refresh doesn't re-import.
+		globalThis.history.replaceState(
+			null,
+			"",
+			globalThis.location.pathname + globalThis.location.search,
+		);
 
-        void (async () => {
-            try {
-                const contentUrl = getLibraryAssetUrl(rawLibraryUrl);
-                const response = await fetch(contentUrl);
-                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                const content = (await response.json()) as ExcalidrawLibraryFile;
-                const libraryId =
-                    contentUrl
-                        .split("?")[0]
-                        .split("/")
-                        .pop()
-                        ?.replace(/\.excalidrawlib$/i, "") || "imported";
-                const items = await toLibraryItems(content, libraryId);
-                if (items.length === 0) {
-                    console.warn("addLibrary callback: no items found in", contentUrl);
-                    return;
-                }
-                await installLibraryItems(items);
-            } catch (error) {
-                console.error("Failed to import library from addLibrary callback:", error);
-            }
-        })();
-    }, [lifecycle.excalidrawAPI]);
+		void (async () => {
+			try {
+				const contentUrl = getLibraryAssetUrl(rawLibraryUrl);
+				const response = await fetch(contentUrl);
+				if (!response.ok)
+					throw new Error(`HTTP error! status: ${response.status}`);
+				const content = (await response.json()) as ExcalidrawLibraryFile;
+				const libraryId =
+					contentUrl
+						.split("?")[0]
+						.split("/")
+						.pop()
+						?.replace(/\.excalidrawlib$/i, "") || "imported";
+				const items = await toLibraryItems(content, libraryId);
+				if (items.length === 0) {
+					console.warn("addLibrary callback: no items found in", contentUrl);
+					return;
+				}
+				await installLibraryItems(items);
+			} catch (error) {
+				console.error(
+					"Failed to import library from addLibrary callback:",
+					error,
+				);
+			}
+		})();
+	}, [lifecycle.excalidrawAPI]);
 
-    // --- Title editing ---
-    const isEditingTitle = useCanvasStore((s) => s.isEditingTitle);
-    const titleInput = useCanvasStore((s) => s.titleInput);
-    const setIsEditingTitle = useCanvasStore((s) => s.setIsEditingTitle);
-    const setTitleInput = useCanvasStore((s) => s.setTitleInput);
+	// --- Title editing ---
+	const isEditingTitle = useCanvasStore((s) => s.isEditingTitle);
+	const titleInput = useCanvasStore((s) => s.titleInput);
+	const setIsEditingTitle = useCanvasStore((s) => s.setIsEditingTitle);
+	const setTitleInput = useCanvasStore((s) => s.setTitleInput);
 
-    const handleTitleSave = useCallback(async () => {
-        if (!id || !titleInput.trim()) return;
-        try {
-            const withTimeout = <T,>(p: Promise<T>) =>
-                Promise.race([
-                    p,
-                    new Promise<never>((_, rej) =>
-                        setTimeout(
-                            () => rej(new Error("Saving title timed out — slow network")),
-                            12000,
-                        ),
-                    ),
-                ]);
-            await withTimeout(updateCanvasTitle(id, titleInput.trim()));
-            if (lifecycle.canvasData) {
-                lifecycle.setCanvasData({
-                    ...lifecycle.canvasData,
-                    title: titleInput.trim(),
-                });
-            }
-            setIsEditingTitle(false);
-        } catch (error) {
-            console.error("Failed to update title:", error);
-        }
-    }, [id, titleInput, lifecycle.canvasData, lifecycle.setCanvasData, setIsEditingTitle]);
+	const handleTitleSave = useCallback(async () => {
+		if (!id || !titleInput.trim()) return;
+		try {
+			const withTimeout = <T,>(p: Promise<T>) =>
+				Promise.race([
+					p,
+					new Promise<never>((_, rej) =>
+						setTimeout(
+							() => rej(new Error("Saving title timed out — slow network")),
+							12000,
+						),
+					),
+				]);
+			await withTimeout(updateCanvasTitle(id, titleInput.trim()));
+			if (lifecycle.canvasData) {
+				lifecycle.setCanvasData({
+					...lifecycle.canvasData,
+					title: titleInput.trim(),
+				});
+			}
+			setIsEditingTitle(false);
+		} catch (error) {
+			console.error("Failed to update title:", error);
+		}
+	}, [
+		id,
+		titleInput,
+		lifecycle.canvasData,
+		lifecycle.setCanvasData,
+		setIsEditingTitle,
+	]);
 
-    const handleTitleKeyDown = useCallback(
-        (e: React.KeyboardEvent) => {
-            if (e.key === "Enter") {
-                void handleTitleSave();
-            } else if (e.key === "Escape") {
-                setTitleInput(lifecycle.canvasData?.title || "");
-                setIsEditingTitle(false);
-            }
-        },
-        [handleTitleSave, lifecycle.canvasData?.title, setTitleInput, setIsEditingTitle],
-    );
+	const handleTitleKeyDown = useCallback(
+		(e: React.KeyboardEvent) => {
+			if (e.key === "Enter") {
+				void handleTitleSave();
+			} else if (e.key === "Escape") {
+				setTitleInput(lifecycle.canvasData?.title || "");
+				setIsEditingTitle(false);
+			}
+		},
+		[
+			handleTitleSave,
+			lifecycle.canvasData?.title,
+			setTitleInput,
+			setIsEditingTitle,
+		],
+	);
 
-    const excalidrawChildren = useMemo(() => {
-        const mod = lifecycle.excalidrawModule;
-        if (!mod) return null;
-        return (
-            <>
-                <mod.MainMenu>
-                    <mod.MainMenu.DefaultItems.ClearCanvas />
-                    <mod.MainMenu.Separator />
-                    <mod.MainMenu.Item
-                        onSelect={handlers.handleExportToJSON}
-                        icon={<Icon icon={Download} size="sm" />}
-                    >
-                        Export File (.excalidraw)
-                    </mod.MainMenu.Item>
-                    <mod.MainMenu.Item
-                        onSelect={handlers.handleImportFromJSON}
-                        icon={<Icon icon={Upload} size="sm" />}
-                    >
-                        Import File (.excalidraw)
-                    </mod.MainMenu.Item>
-                    <mod.MainMenu.Separator />
-                    <mod.MainMenu.Item
-                        onSelect={handlers.handleExportToPNG}
-                        icon={<Icon icon={Image} size="sm" />}
-                    >
-                        Export as PNG
-                    </mod.MainMenu.Item>
-                    <mod.MainMenu.Item
-                        onSelect={handlers.handleExportToSVG}
-                        icon={<Icon icon={FileCode} size="sm" />}
-                    >
-                        Export as SVG
-                    </mod.MainMenu.Item>
-                    <mod.MainMenu.Separator />
-                    <mod.MainMenu.DefaultItems.Help />
-                </mod.MainMenu>
-                <mod.WelcomeScreen>
-                    <mod.WelcomeScreen.Center>
-                        <mod.WelcomeScreen.Center.Logo>
-                            <Icon icon={PenTool} size="lg" />
-                        </mod.WelcomeScreen.Center.Logo>
-                        <mod.WelcomeScreen.Center.Heading>Drawy</mod.WelcomeScreen.Center.Heading>
-                        <mod.WelcomeScreen.Center.MenuItemHelp />
-                        <Text type="supporting" justify="center">
-                            Sketch, add shapes, or use templates. Changes save automatically.
-                        </Text>
-                    </mod.WelcomeScreen.Center>
-                </mod.WelcomeScreen>
+	const excalidrawChildren = useMemo(() => {
+		const mod = lifecycle.excalidrawModule;
+		if (!mod) return null;
+		return (
+			<>
+				<mod.MainMenu>
+					<mod.MainMenu.DefaultItems.ClearCanvas />
+					<mod.MainMenu.Separator />
+					<mod.MainMenu.Item
+						onSelect={handlers.handleExportToJSON}
+						icon={<Icon icon={Download} size="sm" />}
+					>
+						Export File (.excalidraw)
+					</mod.MainMenu.Item>
+					<mod.MainMenu.Item
+						onSelect={handlers.handleImportFromJSON}
+						icon={<Icon icon={Upload} size="sm" />}
+					>
+						Import File (.excalidraw)
+					</mod.MainMenu.Item>
+					<mod.MainMenu.Separator />
+					<mod.MainMenu.Item
+						onSelect={handlers.handleExportToPNG}
+						icon={<Icon icon={Image} size="sm" />}
+					>
+						Export as PNG
+					</mod.MainMenu.Item>
+					<mod.MainMenu.Item
+						onSelect={handlers.handleExportToSVG}
+						icon={<Icon icon={FileCode} size="sm" />}
+					>
+						Export as SVG
+					</mod.MainMenu.Item>
+					<mod.MainMenu.Separator />
+					<mod.MainMenu.DefaultItems.Help />
+				</mod.MainMenu>
+				<mod.WelcomeScreen>
+					<mod.WelcomeScreen.Center>
+						<mod.WelcomeScreen.Center.Logo>
+							<Icon icon={PenTool} size="lg" />
+						</mod.WelcomeScreen.Center.Logo>
+						<mod.WelcomeScreen.Center.Heading>
+							Drawy
+						</mod.WelcomeScreen.Center.Heading>
+						<mod.WelcomeScreen.Center.MenuItemHelp />
+						<Text type="supporting" justify="center">
+							Sketch, add shapes, or use templates. Changes save automatically.
+						</Text>
+					</mod.WelcomeScreen.Center>
+				</mod.WelcomeScreen>
 
-                <mod.DefaultSidebar>
-                    <mod.DefaultSidebar.TabTriggers>
-                        <mod.Sidebar.TabTrigger
-                            tab="drawy-libraries"
-                            title="Drawy libraries"
-                            aria-label="Drawy libraries"
-                        >
-                            <Icon icon={Layers} size="sm" />
-                        </mod.Sidebar.TabTrigger>
-                    </mod.DefaultSidebar.TabTriggers>
-                    <mod.Sidebar.Tab tab="drawy-libraries">
-                        <LibraryPanelTab />
-                    </mod.Sidebar.Tab>
-                </mod.DefaultSidebar>
-            </>
-        );
-    }, [
-        lifecycle.excalidrawModule,
-        handlers.handleExportToJSON,
-        handlers.handleImportFromJSON,
-        handlers.handleExportToPNG,
-        handlers.handleExportToSVG,
-    ]);
+				<mod.DefaultSidebar>
+					<mod.DefaultSidebar.TabTriggers>
+						<mod.Sidebar.TabTrigger
+							tab="drawy-libraries"
+							title="Drawy libraries"
+							aria-label="Drawy libraries"
+						>
+							<Icon icon={Layers} size="sm" />
+						</mod.Sidebar.TabTrigger>
+					</mod.DefaultSidebar.TabTriggers>
+					<mod.Sidebar.Tab tab="drawy-libraries">
+						<LibraryPanelTab />
+					</mod.Sidebar.Tab>
+				</mod.DefaultSidebar>
+			</>
+		);
+	}, [
+		lifecycle.excalidrawModule,
+		handlers.handleExportToJSON,
+		handlers.handleImportFromJSON,
+		handlers.handleExportToPNG,
+		handlers.handleExportToSVG,
+	]);
 
-    // --- Loading / error states (slow-network aware) ---
-    if (lifecycle.loading) {
-        return (
-            <AppShell contentPadding={0} sideNav={<Sidebar />}>
-                <Center height="100%">
-                    <VStack gap={2} hAlign="center">
-                        <Icon icon={Loader2} size="lg" />
-                        <Text type="supporting">Loading canvas…</Text>
-                        <Text type="supporting">Slow network — hang tight</Text>
-                    </VStack>
-                </Center>
-            </AppShell>
-        );
-    }
+	// --- Loading / error states (slow-network aware) ---
+	if (lifecycle.loading) {
+		return (
+			<AppShell contentPadding={0} sideNav={<Sidebar />}>
+				<Center height="100%">
+					<VStack gap={2} hAlign="center">
+						<Icon icon={Loader2} size="lg" />
+						<Text type="supporting">Loading canvas…</Text>
+						<Text type="supporting">Slow network — hang tight</Text>
+					</VStack>
+				</Center>
+			</AppShell>
+		);
+	}
 
-    if (lifecycle.loadError) {
-        return (
-            <AppShell contentPadding={0} sideNav={<Sidebar />}>
-                <Center height="100%">
-                    <VStack gap={3} hAlign="center" maxWidth={400}>
-                        <Text weight="medium">Failed to load canvas</Text>
-                        <Text type="supporting" justify="center">
-                            {lifecycle.loadError}
-                        </Text>
-                        <HStack gap={2}>
-                            <Button
-                                label="Retry"
-                                icon={<Icon icon={Loader2} size="sm" />}
-                                onClick={() => void lifecycle.fetchCanvas(id, true)}
-                            />
-                            <Button
-                                label="Back to workspace"
-                                variant="ghost"
-                                icon={<Icon icon={ArrowLeft} size="sm" />}
-                                onClick={() => navigate({ to: "/" })}
-                            />
-                        </HStack>
-                    </VStack>
-                </Center>
-            </AppShell>
-        );
-    }
+	if (lifecycle.loadError) {
+		return (
+			<AppShell contentPadding={0} sideNav={<Sidebar />}>
+				<Center height="100%">
+					<VStack gap={3} hAlign="center" maxWidth={400}>
+						<Text weight="medium">Failed to load canvas</Text>
+						<Text type="supporting" justify="center">
+							{lifecycle.loadError}
+						</Text>
+						<HStack gap={2}>
+							<Button
+								label="Retry"
+								icon={<Icon icon={Loader2} size="sm" />}
+								onClick={() => void lifecycle.fetchCanvas(id, true)}
+							/>
+							<Button
+								label="Back to workspace"
+								variant="ghost"
+								icon={<Icon icon={ArrowLeft} size="sm" />}
+								onClick={() => navigate({ to: "/" })}
+							/>
+						</HStack>
+					</VStack>
+				</Center>
+			</AppShell>
+		);
+	}
 
-    if (lifecycle.moduleError) {
-        return (
-            <AppShell contentPadding={0} sideNav={<Sidebar />}>
-                <Center height="100%">
-                    <VStack gap={3} hAlign="center" maxWidth={400}>
-                        <Text weight="medium">Failed to load editor</Text>
-                        <Text type="supporting" justify="center">
-                            {lifecycle.moduleError}
-                        </Text>
-                        <Button label="Retry" onClick={() => globalThis.location.reload()} />
-                    </VStack>
-                </Center>
-            </AppShell>
-        );
-    }
+	if (lifecycle.moduleError) {
+		return (
+			<AppShell contentPadding={0} sideNav={<Sidebar />}>
+				<Center height="100%">
+					<VStack gap={3} hAlign="center" maxWidth={400}>
+						<Text weight="medium">Failed to load editor</Text>
+						<Text type="supporting" justify="center">
+							{lifecycle.moduleError}
+						</Text>
+						<Button
+							label="Retry"
+							onClick={() => globalThis.location.reload()}
+						/>
+					</VStack>
+				</Center>
+			</AppShell>
+		);
+	}
 
-    return (
-        <AppShell contentPadding={0} sideNav={<Sidebar />}>
-            <Layout
-                height="fill"
-                header={
-                    <LayoutHeader hasDivider padding={2}>
-                        <HStack justify="between" align="center">
-                            <HStack gap={2} align="center">
-                                <IconButton
-                                    label="Back to workspace"
-                                    variant="ghost"
-                                    icon={<Icon icon={ArrowLeft} size="sm" />}
-                                    onClick={() => navigate({ to: "/" })}
-                                    tooltip="Back to workspace"
-                                />
-                                <Divider orientation="vertical" />
-                                {isEditingTitle ? (
-                                    <TextInput
-                                        label="Canvas title"
-                                        isLabelHidden
-                                        value={titleInput}
-                                        onChange={setTitleInput}
-                                        onKeyDown={handleTitleKeyDown}
-                                        hasAutoFocus
-                                        size="sm"
-                                        width={280}
-                                    />
-                                ) : (
-                                    <Button
-                                        label={lifecycle.canvasData?.title || "Untitled"}
-                                        variant="ghost"
-                                        size="sm"
-                                        icon={<Icon icon={Pencil} size="sm" />}
-                                        onClick={() => setIsEditingTitle(true)}
-                                        tooltip="Click to rename"
-                                    />
-                                )}
-                            </HStack>
+	return (
+		<AppShell contentPadding={0} sideNav={<Sidebar />}>
+			<Layout
+				height="fill"
+				header={
+					<LayoutHeader hasDivider padding={2}>
+						<HStack justify="between" align="center">
+							<HStack gap={2} align="center">
+								<IconButton
+									label="Back to workspace"
+									variant="ghost"
+									icon={<Icon icon={ArrowLeft} size="sm" />}
+									onClick={() => navigate({ to: "/" })}
+									tooltip="Back to workspace"
+								/>
+								<Divider orientation="vertical" />
+								{isEditingTitle ? (
+									<TextInput
+										label="Canvas title"
+										isLabelHidden
+										value={titleInput}
+										onChange={setTitleInput}
+										onKeyDown={handleTitleKeyDown}
+										hasAutoFocus
+										size="sm"
+										width={280}
+									/>
+								) : (
+									<Button
+										label={lifecycle.canvasData?.title || "Untitled"}
+										variant="ghost"
+										size="sm"
+										icon={<Icon icon={Pencil} size="sm" />}
+										onClick={() => setIsEditingTitle(true)}
+										tooltip="Click to rename"
+									/>
+								)}
+							</HStack>
 
-                            <HStack gap={2} align="center">
-                                {lifecycle.collaborators >= 1 && (
-                                    <Text type="supporting">
-                                        {lifecycle.collaborators} active{" "}
-                                        {lifecycle.collaborators === 1 ? "user" : "users"}
-                                    </Text>
-                                )}
-                                <Text type="supporting">
-                                    {lifecycle.saveStatus === "saving"
-                                        ? "Saving..."
-                                        : lifecycle.saveStatus === "saved"
-                                          ? "Saved"
-                                          : "Unsaved"}
-                                </Text>
-                                <IconButton
-                                    label="Save"
-                                    variant="ghost"
-                                    icon={<Icon icon={Save} size="sm" />}
-                                    tooltip="Save"
-                                    isLoading={lifecycle.saveStatus === "saving"}
-                                    isDisabled={lifecycle.saveStatus === "saved"}
-                                    onClick={handlers.handleManualSave}
-                                />
-                                <Button
-                                    label="History"
-                                    variant="ghost"
-                                    size="sm"
-                                    icon={<Icon icon={History} size="sm" />}
-                                    onClick={() => openVersionHistory(id)}
-                                    tooltip="Version history"
-                                />
-                                <Button
-                                    label="Share"
-                                    variant="secondary"
-                                    size="sm"
-                                    icon={<Icon icon={Share2} size="sm" />}
-                                    onClick={() =>
-                                        lifecycle.canvasData &&
-                                        openShareCanvas({
-                                            canvasId: id,
-                                            owner: lifecycle.canvasData.owner,
-                                            isOwner: lifecycle.canvasData.isOwner,
-                                            sharedWith: lifecycle.canvasData.sharedWith,
-                                            isPublic: lifecycle.canvasData.isPublic,
-                                        })
-                                    }
-                                />
-                            </HStack>
-                        </HStack>
-                    </LayoutHeader>
-                }
-                content={
-                    <LayoutContent isScrollable={false} padding={0}>
-                        <div className="relative h-full w-full overflow-hidden">
-                            <div className="absolute inset-0">
-                                <Suspense fallback={null}>
-                                    <RealtimeCursors
-                                        username={lifecycle.username || "Anonymous"}
-                                        awareness={lifecycle.awareness}
-                                    />
-                                </Suspense>
-                                {lifecycle.excalidrawModule ? (
-                                    <lifecycle.excalidrawModule.Excalidraw
-                                        excalidrawAPI={lifecycle.setExcalidrawAPI}
-                                        theme={mode}
-                                        isCollaborating
-                                        onPointerUpdate={NOOP_POINTER_UPDATE}
-                                        initialData={{
-                                            elements: lifecycle.elements,
-                                            appState: lifecycle.appState,
-                                            files: lifecycle.filesRef.current,
-                                            libraryItems:
-                                                lifecycle.initialLibraryItemsRef.current ??
-                                                undefined,
-                                        }}
-                                        onChange={handlers.handleExcalidrawChange}
-                                        onLibraryChange={handleLibraryChange}
-                                    >
-                                        {excalidrawChildren}
-                                    </lifecycle.excalidrawModule.Excalidraw>
-                                ) : lifecycle.moduleError ? (
-                                    <Center height="100%">
-                                        <VStack gap={2} hAlign="center" maxWidth={360}>
-                                            <Text weight="medium">Editor failed to load</Text>
-                                            <Text type="supporting" justify="center">
-                                                {lifecycle.moduleError}
-                                            </Text>
-                                            <Button
-                                                label="Retry"
-                                                onClick={() => globalThis.location.reload()}
-                                            />
-                                        </VStack>
-                                    </Center>
-                                ) : (
-                                    <Center height="100%">
-                                        <VStack gap={2} hAlign="center">
-                                            <Icon icon={Loader2} size="lg" />
-                                            <Text type="supporting">Loading editor...</Text>
-                                            <Text type="supporting">
-                                                Slow network — this can take a moment
-                                            </Text>
-                                        </VStack>
-                                    </Center>
-                                )}
+							<HStack gap={2} align="center">
+								{lifecycle.collaborators >= 1 && (
+									<Text type="supporting">
+										{lifecycle.collaborators} active{" "}
+										{lifecycle.collaborators === 1 ? "user" : "users"}
+									</Text>
+								)}
+								<Text type="supporting">
+									{lifecycle.saveStatus === "saving"
+										? "Saving..."
+										: lifecycle.saveStatus === "saved"
+											? "Saved"
+											: "Unsaved"}
+								</Text>
+								<IconButton
+									label="Save"
+									variant="ghost"
+									icon={<Icon icon={Save} size="sm" />}
+									tooltip="Save"
+									isLoading={lifecycle.saveStatus === "saving"}
+									isDisabled={lifecycle.saveStatus === "saved"}
+									onClick={handlers.handleManualSave}
+								/>
+								<Button
+									label="History"
+									variant="ghost"
+									size="sm"
+									icon={<Icon icon={History} size="sm" />}
+									onClick={() => openVersionHistory(id)}
+									tooltip="Version history"
+								/>
+								<Button
+									label="Share"
+									variant="secondary"
+									size="sm"
+									icon={<Icon icon={Share2} size="sm" />}
+									onClick={() =>
+										lifecycle.canvasData &&
+										openShareCanvas({
+											canvasId: id,
+											owner: lifecycle.canvasData.owner,
+											isOwner: lifecycle.canvasData.isOwner,
+											sharedWith: lifecycle.canvasData.sharedWith,
+											isPublic: lifecycle.canvasData.isPublic,
+										})
+									}
+								/>
+							</HStack>
+						</HStack>
+					</LayoutHeader>
+				}
+				content={
+					<LayoutContent isScrollable={false} padding={0}>
+						<div className="relative h-full w-full overflow-hidden">
+							<div className="absolute inset-0">
+								<Suspense fallback={null}>
+									<RealtimeCursors
+										username={lifecycle.username || "Anonymous"}
+										awareness={lifecycle.awareness}
+									/>
+								</Suspense>
+								{lifecycle.excalidrawModule ? (
+									<lifecycle.excalidrawModule.Excalidraw
+										excalidrawAPI={lifecycle.setExcalidrawAPI}
+										theme={mode}
+										isCollaborating
+										onPointerUpdate={NOOP_POINTER_UPDATE}
+										UIOptions={UI_OPTIONS}
+										initialData={{
+											elements: lifecycle.elements,
+											appState: {
+												...lifecycle.appState,
+												viewBackgroundColor: "transparent",
+											},
+											files: lifecycle.filesRef.current,
+											libraryItems:
+												lifecycle.initialLibraryItemsRef.current ?? undefined,
+										}}
+										onChange={handlers.handleExcalidrawChange}
+										onLibraryChange={handleLibraryChange}
+									>
+										{excalidrawChildren}
+									</lifecycle.excalidrawModule.Excalidraw>
+								) : lifecycle.moduleError ? (
+									<Center height="100%">
+										<VStack gap={2} hAlign="center" maxWidth={360}>
+											<Text weight="medium">Editor failed to load</Text>
+											<Text type="supporting" justify="center">
+												{lifecycle.moduleError}
+											</Text>
+											<Button
+												label="Retry"
+												onClick={() => globalThis.location.reload()}
+											/>
+										</VStack>
+									</Center>
+								) : (
+									<Center height="100%">
+										<VStack gap={2} hAlign="center">
+											<Icon icon={Loader2} size="lg" />
+											<Text type="supporting">Loading editor...</Text>
+											<Text type="supporting">
+												Slow network — this can take a moment
+											</Text>
+										</VStack>
+									</Center>
+								)}
 
-                                {lifecycle.isChangingCanvas && (
-                                    <Center height="100%">
-                                        <Icon icon={Loader2} size="lg" />
-                                    </Center>
-                                )}
-                            </div>
-                        </div>
-                    </LayoutContent>
-                }
-            />
-        </AppShell>
-    );
+								{lifecycle.isChangingCanvas && (
+									<Center height="100%">
+										<Icon icon={Loader2} size="lg" />
+									</Center>
+								)}
+							</div>
+						</div>
+					</LayoutContent>
+				}
+			/>
+		</AppShell>
+	);
 }
