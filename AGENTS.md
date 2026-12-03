@@ -2,8 +2,6 @@
 
 Project-specific guidance for AI coding agents.
 
-[partykit](https://raw.githubusercontent.com/cloudflare/partykit/refs/heads/main/AGENTS.md)
-
 [yjs](https://docs.yjs.dev/~gitbook/mcp)
 
 <!-- ASTRYX:START -->

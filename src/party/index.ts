@@ -17,15 +17,19 @@ const PARTY_ROUTE = /^\/parties\/(main|rooms)\/([^/]+)\/?$/;
  * up by name and the request (upgrade included) is forwarded as-is.
  */
 export default {
-    ...nitroWorker,
-    async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-        const match = PARTY_ROUTE.exec(new URL(request.url).pathname);
-        if (match) {
-            const [, party, rawRoom] = match;
-            const namespace = party === "main" ? env.Main : env.Rooms;
-            const roomId = namespace.idFromName(decodeURIComponent(rawRoom));
-            return namespace.get(roomId).fetch(request);
-        }
-        return nitroWorker.fetch(request, env, ctx);
-    },
+	...nitroWorker,
+	async fetch(
+		request: Request,
+		env: Env,
+		ctx: ExecutionContext,
+	): Promise<Response> {
+		const match = PARTY_ROUTE.exec(new URL(request.url).pathname);
+		if (match) {
+			const [, party, rawRoom] = match;
+			const namespace = party === "main" ? env.Main : env.Rooms;
+			const roomId = namespace.idFromName(decodeURIComponent(rawRoom));
+			return namespace.get(roomId).fetch(request);
+		}
+		return nitroWorker.fetch(request, env, ctx);
+	},
 };
