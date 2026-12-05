@@ -1,15 +1,18 @@
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { AppState, BinaryFiles } from "@excalidraw/excalidraw/types";
 import { client } from "#/orpc/client";
-import {
-	publishCanvasListChanged,
-	subscribeCanvasListChanged,
-} from "#/utils/canvas-realtime";
-import {
-	type CanvasUpdateDetail,
-	publishCanvasEvent,
-	subscribeCanvasEvents,
-} from "#/utils/realtime";
+
+const CANVAS_SYNC_KEY = "drawy-canvas-sync";
+
+function publishLocalCanvasSync(detail: { kind: string; canvasId?: string; title?: string; updatedAt?: string }) {
+	try {
+		if (typeof localStorage !== "undefined") {
+			localStorage.setItem(CANVAS_SYNC_KEY, JSON.stringify({ ...detail, at: Date.now() }));
+		}
+	} catch {
+		// ignore
+	}
+}
 
 export interface Canvas {
 	id: string;
@@ -41,82 +44,27 @@ export interface CanvasData extends Canvas {
 }
 
 /**
- * Apply a local or cross-tab canvas update to an existing list when possible.
- * Returns `null` when a full `listCanvases()` refetch is needed.
- */
-export function applyCanvasUpdateToList(
-	canvases: Canvas[],
-	detail: CanvasUpdateDetail,
-): Canvas[] | null {
-	if (detail.kind === "created" && detail.canvas) {
-		return [
-			detail.canvas,
-			...canvases.filter((c) => c.id !== detail.canvas!.id),
-		];
-	}
-
-	if (detail.kind === "deleted" && detail.canvasId) {
-		return canvases.filter((c) => c.id !== detail.canvasId);
-	}
-
-	if (
-		(detail.kind === "saved" || detail.kind === "renamed") &&
-		detail.canvasId
-	) {
-		const idx = canvases.findIndex((c) => c.id === detail.canvasId);
-		if (idx === -1) return null;
-		const target = canvases[idx];
-		const updated: Canvas = {
-			...target,
-			title:
-				detail.kind === "renamed" && detail.title !== undefined
-					? detail.title
-					: target.title,
-			updatedAt: detail.updatedAt ?? target.updatedAt,
-		};
-		return [updated, ...canvases.slice(0, idx), ...canvases.slice(idx + 1)];
-	}
-
-	return null;
-}
-
-/**
- * Subscribe a canvas list view (Sidebar, Home) to local, cross-tab, and
- * cross-client canvas updates, patching local state on incremental edits and
- * coalescing full `listCanvases()` refetches.
+ * Subscribe to canvas list changes from other tabs via localStorage.
  */
 export function subscribeCanvasListUpdates({
-	getCanvases,
-	setCanvases,
+	getCanvases: _getCanvases,
+	setCanvases: _setCanvases,
 	onRefresh,
 }: {
 	getCanvases: () => Canvas[];
 	setCanvases: (canvases: Canvas[]) => void;
 	onRefresh: () => void;
 }): () => void {
-	let refreshTimer: ReturnType<typeof setTimeout> | null = null;
-	const scheduleRefresh = () => {
-		if (refreshTimer !== null) return;
-		refreshTimer = setTimeout(() => {
-			refreshTimer = null;
-			onRefresh();
-		}, 50);
+	const handler = (e: StorageEvent) => {
+		if (e.key === CANVAS_SYNC_KEY) onRefresh();
 	};
-
-	const unsubscribeEvents = subscribeCanvasEvents((detail) => {
-		const next = applyCanvasUpdateToList(getCanvases(), detail);
-		if (next !== null) {
-			setCanvases(next);
-			return;
-		}
-		scheduleRefresh();
-	});
-	const unsubscribeList = subscribeCanvasListChanged(scheduleRefresh);
-
+	if (typeof window !== "undefined") {
+		window.addEventListener("storage", handler);
+	}
 	return () => {
-		if (refreshTimer !== null) clearTimeout(refreshTimer);
-		unsubscribeEvents();
-		unsubscribeList();
+		if (typeof window !== "undefined") {
+			window.removeEventListener("storage", handler);
+		}
 	};
 }
 
@@ -156,15 +104,13 @@ export async function listCanvases(): Promise<Canvas[]> {
 
 export async function createCanvas(title: string): Promise<Canvas> {
 	const canvas = await client.canvases.create({ title });
-	publishCanvasEvent({ kind: "created", canvasId: canvas.id, canvas });
-	publishCanvasListChanged();
+	publishLocalCanvasSync({ kind: "created", canvasId: canvas.id });
 	return canvas;
 }
 
 export async function deleteCanvas(id: string): Promise<void> {
 	await client.canvases.remove({ id });
-	publishCanvasEvent({ kind: "deleted", canvasId: id });
-	publishCanvasListChanged();
+	publishLocalCanvasSync({ kind: "deleted", canvasId: id });
 }
 
 export async function loadCanvas(id: string): Promise<CanvasData | null> {
@@ -185,8 +131,7 @@ export async function setCanvasPublic(
 	isPublic: boolean,
 ): Promise<void> {
 	await client.canvases.setPublic({ id, isPublic });
-	publishCanvasEvent({ kind: "shared", canvasId: id });
-	publishCanvasListChanged();
+	publishLocalCanvasSync({ kind: "shared", canvasId: id });
 }
 
 export async function listCanvasVersions(
@@ -217,12 +162,11 @@ export async function restoreCanvasVersion(
 	versionId: string,
 ): Promise<void> {
 	await client.canvases.versions.restore({ canvasId, versionId });
-	publishCanvasEvent({
+	publishLocalCanvasSync({
 		kind: "restored",
 		canvasId,
 		updatedAt: new Date().toISOString(),
 	});
-	publishCanvasListChanged();
 }
 
 export async function saveCanvas(
@@ -237,7 +181,7 @@ export async function saveCanvas(
 		appState: sanitizeExcalidrawAppState(appState),
 		files: files || {},
 	});
-	publishCanvasEvent({
+	publishLocalCanvasSync({
 		kind: "saved",
 		canvasId: id,
 		updatedAt: new Date().toISOString(),
@@ -249,13 +193,12 @@ export async function updateCanvasTitle(
 	title: string,
 ): Promise<void> {
 	await client.canvases.rename({ id, title });
-	publishCanvasEvent({
+	publishLocalCanvasSync({
 		kind: "renamed",
 		canvasId: id,
 		title: title.trim() || "Untitled",
 		updatedAt: new Date().toISOString(),
 	});
-	publishCanvasListChanged();
 }
 
 export async function shareCanvas(
@@ -263,8 +206,7 @@ export async function shareCanvas(
 	targetUsername: string,
 ): Promise<void> {
 	await client.canvases.share({ id, targetUsername });
-	publishCanvasEvent({ kind: "shared", canvasId: id });
-	publishCanvasListChanged();
+	publishLocalCanvasSync({ kind: "shared", canvasId: id });
 }
 
 export async function unshareCanvas(
@@ -272,8 +214,7 @@ export async function unshareCanvas(
 	targetUsername: string,
 ): Promise<void> {
 	await client.canvases.unshare({ id, targetUsername });
-	publishCanvasEvent({ kind: "shared", canvasId: id });
-	publishCanvasListChanged();
+	publishLocalCanvasSync({ kind: "shared", canvasId: id });
 }
 
 export async function listAvailableUsers(): Promise<string[]> {

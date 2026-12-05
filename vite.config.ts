@@ -14,30 +14,22 @@ export default defineConfig({
   },
   server: {
     allowedHosts: true,
-    proxy: (() => {
-      const configured = process.env.VITE_SITE_URL;
-      const target =
-        configured && /^https?:\/\//.test(configured)
-          ? configured
-          : configured
-            ? `http://${configured}`
-            : "http://localhost:8787";
-
-      return {
-        "/parties": {
-          target,
-          ws: true,
-          changeOrigin: true,
-        },
-      };
-    })(),
   },
   ssr: {
     external: ["@excalidraw/excalidraw", "@excalidraw/laser-pointer"],
     noExternal: [],
   },
   plugins: [
-    tanstackStart(),
+    tanstackStart({
+      prerender: {
+        enabled: true,
+        crawlLinks: true, // Discovers all linkable pages
+      },
+      sitemap: {
+        enabled: true,
+        host: "https://drawy.pratyay.online",
+      },
+    }),
     react(),
     tailwindcss(),
     nitro({

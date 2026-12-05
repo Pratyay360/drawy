@@ -1,6 +1,6 @@
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useCanvasStore } from "#/stores/canvas";
 import {
 	loadCanvas,
@@ -9,12 +9,6 @@ import {
 } from "../../services/canvases";
 import { getUserLibrary } from "../../services/libraries";
 import { pruneUnusedFiles } from "../../utils/assets";
-import {
-	CanvasRealtime,
-	mergeElements,
-	type ScenePayload,
-} from "../../utils/canvas-realtime";
-import { subscribeCanvasEvents } from "../../utils/realtime";
 import { getPersistentAppState } from "./utils";
 
 function withTimeout<T>(
@@ -77,10 +71,6 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 		initialLibraryItemsRef.current = getUserLibrary();
 	}
 	const isSavingRef = useRef(false);
-	const realtimeRef = useRef<CanvasRealtime | null>(null);
-	const [awareness, setAwareness] = useState<
-		import("y-protocols/awareness").Awareness | undefined
-	>(undefined);
 	const applyingRemoteRef = useRef(false);
 	const lastLocalEditRef = useRef(0);
 	const lastSavedData = useRef<{
@@ -233,114 +223,49 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 		void fetchCanvas(id, isInitialMount);
 	}, [id, fetchCanvas, setSaveStatus]);
 
-	// --- Subscribe to canvas events ---
+	// --- Subscribe to canvas events (cross-tab only, no /parties) ---
 	useEffect(() => {
-		return subscribeCanvasEvents((detail) => {
-			if (!id || detail.canvasId !== id) return;
-
-			if (detail.kind === "saved") {
-				// The saving tab already has the latest scene, and connected
-				// tabs receive `saved` via CanvasRealtime (`rt.onSaved`).
-				if (
-					detail.fromOtherTab &&
-					!realtimeRef.current?.isConnected() &&
-					Date.now() - lastLocalEditRef.current >= 4000
-				) {
-					void fetchCanvas(id, false);
+		if (typeof window === "undefined") return;
+		const onStorage = (e: StorageEvent) => {
+			if (e.key !== "drawy-canvas-sync" || !e.newValue) return;
+			try {
+				const detail = JSON.parse(e.newValue) as {
+					kind?: string;
+					canvasId?: string;
+					title?: string;
+					updatedAt?: string;
+				};
+				if (!id || detail.canvasId !== id) return;
+				if (detail.kind === "deleted") {
+					void navigate({ to: "/" });
+					return;
 				}
-				return;
-			}
-
-			if (detail.kind === "deleted") {
-				void navigate({ to: "/" });
-				return;
-			}
-
-			if (detail.kind === "renamed" && detail.title !== undefined) {
-				const current = useCanvasStore.getState().canvasData;
-				if (current && current.id === id) {
-					setCanvasData({
-						...current,
-						title: detail.title,
-						updatedAt: detail.updatedAt ?? current.updatedAt,
-					});
-				}
-				return;
-			}
-
-			if (detail.kind === "shared") {
-				void loadCanvas(id)
-					.then((data) => {
-						if (!data) return;
-						const current = useCanvasStore.getState().canvasData;
-						if (!current || current.id !== id) return;
+				if (detail.kind === "renamed" && detail.title !== undefined) {
+					const current = useCanvasStore.getState().canvasData;
+					if (current && current.id === id) {
 						setCanvasData({
 							...current,
-							sharedWith: data.sharedWith,
-							isPublic: data.isPublic,
-							updatedAt: data.updatedAt,
+							title: detail.title,
+							updatedAt: detail.updatedAt ?? current.updatedAt,
 						});
-					})
-					.catch((error) => {
-						console.error("Failed to refresh canvas sharing metadata:", error);
-					});
-				return;
-			}
-
-			if (detail.kind === "restored") {
-				void fetchCanvas(id, false).then(() => {
-					if (!detail.fromOtherTab) {
-						realtimeRef.current?.broadcastSaved();
 					}
-				});
+					return;
+				}
+				if (detail.kind === "saved" || detail.kind === "shared" || detail.kind === "restored") {
+					void fetchCanvas(id, false);
+				}
+			} catch {
+				// ignore
 			}
-		});
+		};
+		window.addEventListener("storage", onStorage);
+		return () => window.removeEventListener("storage", onStorage);
 	}, [id, fetchCanvas, navigate, setCanvasData]);
 
-	// --- Realtime sync ---
+	// Realtime removed; collaborators/presence unavailable without /parties.
 	useEffect(() => {
-		if (!id || !excalidrawAPI) return;
-		const rt = new CanvasRealtime(id, username || "Anonymous");
-		realtimeRef.current = rt;
-		rt.connect();
-		setAwareness(rt.getAwareness());
-
-		const offScene = rt.onScene((payload: ScenePayload) => {
-			const api = excalidrawAPI;
-			if (!api) return;
-			if (payload.files && Object.keys(payload.files).length > 0) {
-				filesRef.current = { ...filesRef.current, ...payload.files };
-				api.addFiles(Object.values(payload.files));
-			}
-			const local = api.getSceneElements();
-			const merged = mergeElements(local, payload.elements);
-			applyingRemoteRef.current = true;
-			lastSavedData.current = {
-				elements: merged.map((e) => ({ id: e.id, version: e.version })),
-				appState: lastSavedData.current.appState,
-			};
-			api.updateScene({ elements: merged });
-			applyingRemoteRef.current = false;
-		});
-
-		const offSaved = rt.onSaved(() => {
-			if (!id) return;
-			// Don't clobber the local user's in-progress edits.
-			if (Date.now() - lastLocalEditRef.current < 4000) return;
-			void fetchCanvas(id, false);
-		});
-
-		const offPresence = rt.onPresence((count) => setCollaborators(count));
-
-		return () => {
-			offScene();
-			offSaved();
-			offPresence();
-			rt.disconnect();
-			realtimeRef.current = null;
-			setAwareness(undefined);
-		};
-	}, [id, excalidrawAPI, fetchCanvas, setCollaborators, username]);
+		setCollaborators(0);
+	}, [setCollaborators]);
 
 	// --- Auto-save ---
 	useEffect(() => {
@@ -358,7 +283,6 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 					"Saving canvas",
 				);
 				setSaveStatus("saved");
-				realtimeRef.current?.broadcastSaved();
 			} catch (error) {
 				console.error("Failed to auto-save canvas:", error);
 				setSaveStatus("unsaved");
@@ -386,8 +310,7 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 	}, [resetCanvas]);
 
 	return {
-		awareness,
-		// State
+		awareness: undefined,
 		canvasData,
 		loading,
 		loadError,
@@ -400,15 +323,12 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 		saveStatus,
 		collaborators,
 		username,
-		// Refs
 		filesRef,
 		initialLibraryItemsRef,
 		isSavingRef,
-		realtimeRef,
 		applyingRemoteRef,
 		lastLocalEditRef,
 		lastSavedData,
-		// Setters
 		setCanvasData,
 		setElements,
 		setAppState,
@@ -418,7 +338,6 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 		setTitleInput: useCanvasStore.getState().setTitleInput,
 		setLoadError,
 		setModuleError,
-		// Functions
 		fetchCanvas,
 	};
 }

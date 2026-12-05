@@ -1,61 +1,28 @@
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "drawy",
-	// One worker for the whole app: the entry routes /parties/* to the
-	// Durable Objects and delegates everything else to the Nitro bundle.
-	// Nitro's "cloudflare_module" preset emits that bundle into
-	// .output/server, so run `bun run build` before deploying or running
-	// `wrangler dev` — otherwise the entry's import is missing.
-	"main": "src/party/index.ts",
-	"compatibility_date": "2026-10-22",
-	// Nitro's cloudflare preset needs the Node.js compat layer (node:process,
-	// node:crypto, ...) for the server bundle.
-	"compatibility_flags": ["nodejs_compat"],
-	"workers_dev": true,
-	"preview_urls": false,
-	// Realtime rooms. Binding names kebab-case to the party paths clients
-	// already use: Main -> /parties/main/:room, Rooms -> /parties/rooms/:room.
-	"durable_objects": {
-		"bindings": [
-			{ "name": "Main", "class_name": "EditorServer" },
-			{ "name": "Rooms", "class_name": "OccupancyServer" }
-		]
-	},
-	// wrangler does not create Durable Object migrations for you: add a new
-	// entry whenever a server class is added, renamed or removed.
-	"migrations": [
-		{
-			"tag": "v1",
-			"new_sqlite_classes": ["EditorServer", "OccupancyServer"]
-		}
-	],
-	// Data lives in D1 and uploaded assets in R2, both reached through
-	// bindings (env.DB / env.FILES) with no connection string or API key.
-	// Create the resources once, then put the real ids in this file:
-	//   wrangler d1 create drawy
-	//   wrangler r2 bucket create drawy-assets
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_name": "drawy",
-			// Replace with the database_id printed by `wrangler d1 create drawy`.
-			"database_id": "742b3269-aa91-4d1c-87e6-afaa50ac6664",
-			// drizzle-kit writes the migration SQL here; wrangler applies it.
-			"migrations_dir": "drizzle"
-		}
-	],
-	"r2_buckets": [
-		{
-			"binding": "FILES",
-			"bucket_name": "drawy-assets"
-		}
-	],
-	"assets": {
-		// The client bundle that Nitro writes to .output/public. The binding name
-		// has to stay "ASSETS": the generated worker reads env.ASSETS.fetch(...)
-		// for public files.
-		"directory": ".output/public",
-		"binding": "ASSETS"
-	},
-	"observability": { "enabled": true }
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "drawy",
+  "main": "src/party/index.ts",
+  "compatibility_date": "2026-10-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "drawy",
+      "database_id": "742b3269-aa91-4d1c-87e6-afaa50ac6664",
+      "migrations_dir": "drizzle",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "drawy-assets",
+    },
+  ],
+  "assets": {
+    "directory": ".output/public",
+    "binding": "ASSETS",
+  },
+  "observability": { "enabled": true },
 }
