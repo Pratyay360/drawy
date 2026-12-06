@@ -96,10 +96,15 @@ function ContactPage() {
 						help centre
 					</Link>{" "}
 					answers the questions we get most often, and the{" "}
-					<Link href="/docs" isStandalone>
+					<Link
+						href="https://github.com/pratyay360/drawy#readme"
+						target="_blank"
+						rel="noopener noreferrer"
+						isStandalone
+					>
 						documentation
 					</Link>{" "}
-					covers accounts, sharing, libraries and self-hosting.
+					covers setup, sharing and self-hosting.
 				</Text>
 			</VStack>
 		</PublicPage>

@@ -34,6 +34,9 @@ export default defineConfig({
     tailwindcss(),
     nitro({
       preset: "cloudflare_module",
+      // Nitro's prerender step starts this command; `npx` is not always
+      // available (e.g. mise-managed Node), so run the local wrangler via bun.
+      commands: { preview: "bunx wrangler --cwd ./ dev" },
       cloudflare: { deployConfig: false },
       sourcemap: true,
       features: {

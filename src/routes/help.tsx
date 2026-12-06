@@ -159,7 +159,9 @@ function HelpPage() {
 					/>
 					<Button
 						label="Read the documentation"
-						href="/docs"
+						href="https://github.com/pratyay360/drawy#readme"
+						target="_blank"
+						rel="noopener noreferrer"
 						variant="secondary"
 					/>
 				</HStack>

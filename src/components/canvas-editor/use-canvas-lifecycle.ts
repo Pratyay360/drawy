@@ -1,6 +1,6 @@
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useCanvasStore } from "#/stores/canvas";
 import {
 	loadCanvas,
@@ -9,6 +9,11 @@ import {
 } from "../../services/canvases";
 import { getUserLibrary } from "../../services/libraries";
 import { pruneUnusedFiles } from "../../utils/assets";
+import {
+	CanvasRealtime,
+	mergeElements,
+	type ScenePayload,
+} from "../../utils/canvas-realtime";
 import { getPersistentAppState } from "./utils";
 
 function withTimeout<T>(
@@ -71,6 +76,10 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 		initialLibraryItemsRef.current = getUserLibrary();
 	}
 	const isSavingRef = useRef(false);
+	const realtimeRef = useRef<CanvasRealtime | null>(null);
+	const [awareness, setAwareness] = useState<
+		import("y-protocols/awareness").Awareness | undefined
+	>();
 	const applyingRemoteRef = useRef(false);
 	const lastLocalEditRef = useRef(0);
 	const lastSavedData = useRef<{
@@ -251,7 +260,11 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 					}
 					return;
 				}
-				if (detail.kind === "saved" || detail.kind === "shared" || detail.kind === "restored") {
+				if (
+					detail.kind === "saved" ||
+					detail.kind === "shared" ||
+					detail.kind === "restored"
+				) {
 					void fetchCanvas(id, false);
 				}
 			} catch {
@@ -262,10 +275,49 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 		return () => window.removeEventListener("storage", onStorage);
 	}, [id, fetchCanvas, navigate, setCanvasData]);
 
-	// Realtime removed; collaborators/presence unavailable without /parties.
+	// --- Realtime sync (Durable Object rooms) ---
 	useEffect(() => {
-		setCollaborators(0);
-	}, [setCollaborators]);
+		if (!id || !excalidrawAPI) return;
+		const rt = new CanvasRealtime(id, username || "Anonymous");
+		realtimeRef.current = rt;
+		rt.connect();
+		setAwareness(rt.getAwareness());
+
+		const offScene = rt.onScene((payload: ScenePayload) => {
+			if (payload.files && Object.keys(payload.files).length > 0) {
+				filesRef.current = { ...filesRef.current, ...payload.files };
+				excalidrawAPI.addFiles(Object.values(payload.files));
+			}
+			const merged = mergeElements(
+				excalidrawAPI.getSceneElements(),
+				payload.elements,
+			);
+			applyingRemoteRef.current = true;
+			lastSavedData.current = {
+				elements: merged.map((e) => ({ id: e.id, version: e.version })),
+				appState: lastSavedData.current.appState,
+			};
+			excalidrawAPI.updateScene({ elements: merged });
+			applyingRemoteRef.current = false;
+		});
+
+		const offSaved = rt.onSaved(() => {
+			// Don't clobber the local user's in-progress edits.
+			if (Date.now() - lastLocalEditRef.current < 4000) return;
+			void fetchCanvas(id, false);
+		});
+
+		const offPresence = rt.onPresence((count) => setCollaborators(count));
+
+		return () => {
+			offScene();
+			offSaved();
+			offPresence();
+			rt.disconnect();
+			realtimeRef.current = null;
+			setAwareness(undefined);
+		};
+	}, [id, excalidrawAPI, fetchCanvas, setCollaborators, username]);
 
 	// --- Auto-save ---
 	useEffect(() => {
@@ -283,6 +335,7 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 					"Saving canvas",
 				);
 				setSaveStatus("saved");
+				realtimeRef.current?.broadcastSaved();
 			} catch (error) {
 				console.error("Failed to auto-save canvas:", error);
 				setSaveStatus("unsaved");
@@ -310,7 +363,7 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 	}, [resetCanvas]);
 
 	return {
-		awareness: undefined,
+		awareness,
 		canvasData,
 		loading,
 		loadError,
@@ -326,6 +379,7 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 		filesRef,
 		initialLibraryItemsRef,
 		isSavingRef,
+		realtimeRef,
 		applyingRemoteRef,
 		lastLocalEditRef,
 		lastSavedData,

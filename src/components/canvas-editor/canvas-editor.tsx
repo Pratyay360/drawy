@@ -75,6 +75,7 @@ export function CanvasEditor({
 		filesRef: lifecycle.filesRef,
 		excalidrawAPI: lifecycle.excalidrawAPI,
 		isSavingRef: lifecycle.isSavingRef,
+		realtimeRef: lifecycle.realtimeRef,
 		applyingRemoteRef: lifecycle.applyingRemoteRef,
 		lastLocalEditRef: lifecycle.lastLocalEditRef,
 		lastSavedData: lifecycle.lastSavedData,

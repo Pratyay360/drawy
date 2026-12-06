@@ -1,17 +1,30 @@
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { AppState, BinaryFiles } from "@excalidraw/excalidraw/types";
 import { client } from "#/orpc/client";
+import {
+	publishCanvasListChanged,
+	subscribeCanvasListChanged,
+} from "../utils/realtime";
 
 const CANVAS_SYNC_KEY = "drawy-canvas-sync";
 
-function publishLocalCanvasSync(detail: { kind: string; canvasId?: string; title?: string; updatedAt?: string }) {
+function publishLocalCanvasSync(detail: {
+	kind: string;
+	canvasId?: string;
+	title?: string;
+	updatedAt?: string;
+}) {
 	try {
 		if (typeof localStorage !== "undefined") {
-			localStorage.setItem(CANVAS_SYNC_KEY, JSON.stringify({ ...detail, at: Date.now() }));
+			localStorage.setItem(
+				CANVAS_SYNC_KEY,
+				JSON.stringify({ ...detail, at: Date.now() }),
+			);
 		}
 	} catch {
 		// ignore
 	}
+	publishCanvasListChanged();
 }
 
 export interface Canvas {
@@ -58,10 +71,12 @@ export function subscribeCanvasListUpdates({
 	const handler = (e: StorageEvent) => {
 		if (e.key === CANVAS_SYNC_KEY) onRefresh();
 	};
+	const offRoom = subscribeCanvasListChanged(onRefresh);
 	if (typeof window !== "undefined") {
 		window.addEventListener("storage", handler);
 	}
 	return () => {
+		offRoom();
 		if (typeof window !== "undefined") {
 			window.removeEventListener("storage", handler);
 		}

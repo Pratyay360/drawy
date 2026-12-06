@@ -20,6 +20,21 @@
       "bucket_name": "drawy-assets",
     },
   ],
+  // Realtime rooms: one EditorServer per canvas, plus a singleton
+  // OccupancyServer for presence across canvases and canvas-list updates.
+  "durable_objects": {
+    "bindings": [
+      { "name": "Main", "class_name": "EditorServer" },
+      { "name": "Rooms", "class_name": "OccupancyServer" },
+      { "name": "Api", "class_name": "ApiServer" },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["EditorServer", "OccupancyServer", "ApiServer"],
+    },
+  ],
   "assets": {
     "directory": ".output/public",
     "binding": "ASSETS",

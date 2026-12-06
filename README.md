@@ -1,125 +1,30 @@
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/stars/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=dark"><img alt="GitHub Stars" src="https://www.shieldcn.dev/github/stars/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=light"/></picture>
+# Introducing Drawy
 
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/forks/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=dark"><img alt="GitHub Forks" src="https://www.shieldcn.dev/github/forks/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=light"/></picture>
-<!--</picture>-->
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/watchers/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=dark"><img alt="Watchers" src="https://www.shieldcn.dev/github/watchers/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=light"/></picture>
-<!--</picture>-->
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/branches/pratyay360/drawy.svg?variant=ghost&amp;size=sm&amp;mode=dark"><img alt="Branches" src="https://www.shieldcn.dev/github/branches/pratyay360/drawy.svg?variant=ghost&amp;size=sm&amp;mode=light"/></picture>
-<!--</picture>-->
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/contributors/pratyay360/drawy.svg?theme=emerald&amp;size=sm&amp;mode=dark"><img alt="Contributors" src="https://www.shieldcn.dev/github/contributors/pratyay360/drawy.svg?theme=emerald&amp;size=sm&amp;mode=light"/></picture>
-<!--</picture>-->
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/last-commit/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=dark"><img alt="Last commit" src="https://www.shieldcn.dev/github/last-commit/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=light"/></picture>
-<!--</picture>-->
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/commits/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=dark"><img alt="Commits" src="https://www.shieldcn.dev/github/commits/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=light"/></picture>
-<!--</picture>-->
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/open-issues/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=dark"><img alt="Open issues" src="https://www.shieldcn.dev/github/open-issues/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=light"/></picture>
-<!--</picture>-->
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/closed-issues/pratyay360/drawy.svg?variant=ghost&amp;size=sm&amp;mode=dark"><img alt="Closed issues" src="https://www.shieldcn.dev/github/closed-issues/pratyay360/drawy.svg?variant=ghost&amp;size=sm&amp;mode=light"/></picture>
-<!--</picture>-->
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/open-prs/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=dark"><img alt="Open PRs" src="https://www.shieldcn.dev/github/open-prs/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/closed-prs/pratyay360/drawy.svg?variant=ghost&amp;size=sm&amp;mode=dark"><img alt="Closed PRs" src="https://www.shieldcn.dev/github/closed-prs/pratyay360/drawy.svg?variant=ghost&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/merged-prs/pratyay360/drawy.svg?variant=ghost&amp;size=sm&amp;mode=dark"><img alt="Merged PRs" src="https://www.shieldcn.dev/github/merged-prs/pratyay360/drawy.svg?variant=ghost&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/release/pratyay360/drawy.svg?size=sm&amp;mode=dark"><img alt="Release" src="https://www.shieldcn.dev/github/release/pratyay360/drawy.svg?size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/ci/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=dark"><img alt="CI" src="https://www.shieldcn.dev/github/ci/pratyay360/drawy.svg?variant=secondary&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/license/pratyay360/drawy.svg?variant=ghost&amp;size=sm&amp;mode=dark"><img alt="License" src="https://www.shieldcn.dev/github/license/pratyay360/drawy.svg?variant=ghost&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Private-package-red.svg?variant=secondary&amp;size=sm&amp;mode=dark"><img alt="Private package" src="https://www.shieldcn.dev/badge/Private-package-red.svg?variant=secondary&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Package_mgr-Bun-000000.svg?logo=bun&amp;variant=branded&amp;size=sm&amp;mode=dark"><img alt="Package mgr · Bun" src="https://www.shieldcn.dev/badge/Package_mgr-Bun-000000.svg?logo=bun&amp;variant=branded&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Language-TypeScript-3178C6.svg?logo=typescript&amp;variant=branded&amp;size=sm&amp;mode=dark"><img alt="Language · TypeScript" src="https://www.shieldcn.dev/badge/Language-TypeScript-3178C6.svg?logo=typescript&amp;variant=branded&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Lint-Biome-60A5FA.svg?logo=biome&amp;variant=branded&amp;size=sm&amp;mode=dark"><img alt="Lint · Biome" src="https://www.shieldcn.dev/badge/Lint-Biome-60A5FA.svg?logo=biome&amp;variant=branded&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Bundler-Vite-646CFF.svg?logo=vite&amp;variant=branded&amp;size=sm&amp;mode=dark"><img alt="Bundler · Vite" src="https://www.shieldcn.dev/badge/Bundler-Vite-646CFF.svg?logo=vite&amp;variant=branded&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Stack-TanStack_Query-FF4154.svg?logo=reactquery&amp;variant=branded&amp;size=sm&amp;mode=dark"><img alt="TanStack Query" src="https://www.shieldcn.dev/badge/Stack-TanStack_Query-FF4154.svg?logo=reactquery&amp;variant=branded&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Stack-Drizzle-C5F74F.svg?logo=drizzle&amp;variant=branded&amp;size=sm&amp;mode=dark"><img alt="Drizzle" src="https://www.shieldcn.dev/badge/Stack-Drizzle-C5F74F.svg?logo=drizzle&amp;variant=branded&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Stack-PostgreSQL-4169E1.svg?logo=postgresql&amp;variant=branded&amp;size=sm&amp;mode=dark"><img alt="PostgreSQL" src="https://www.shieldcn.dev/badge/Stack-PostgreSQL-4169E1.svg?logo=postgresql&amp;variant=branded&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Stack-React-61DAFB.svg?logo=react&amp;variant=branded&amp;size=sm&amp;mode=dark"><img alt="React" src="https://www.shieldcn.dev/badge/Stack-React-61DAFB.svg?logo=react&amp;variant=branded&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Stack-Tailwind_CSS-06B6D4.svg?logo=tailwindcss&amp;variant=branded&amp;size=sm&amp;mode=dark"><img alt="Tailwind CSS" src="https://www.shieldcn.dev/badge/Stack-Tailwind_CSS-06B6D4.svg?logo=tailwindcss&amp;variant=branded&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Stack-Zod-3E67B1.svg?logo=zod&amp;variant=branded&amp;size=sm&amp;mode=dark"><img alt="Zod" src="https://www.shieldcn.dev/badge/Stack-Zod-3E67B1.svg?logo=zod&amp;variant=branded&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Stack-Zustand-FFB800.svg?logo=zustand&amp;variant=branded&amp;size=sm&amp;mode=dark"><img alt="Zustand" src="https://www.shieldcn.dev/badge/Stack-Zustand-FFB800.svg?logo=zustand&amp;variant=branded&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/ESM-only-16a34a.svg?variant=secondary&amp;size=sm&amp;mode=dark"><img alt="ESM only" src="https://www.shieldcn.dev/badge/ESM-only-16a34a.svg?variant=secondary&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Agent--friendly-AGENTS.md-D97757.svg?variant=secondary&amp;size=sm&amp;mode=dark"><img alt="Agent-friendly AGENTS.md" src="https://www.shieldcn.dev/badge/Agent--friendly-AGENTS.md-D97757.svg?variant=secondary&amp;size=sm&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Sponsor-GitHub-ea4aaa.svg?logo=githubsponsors&amp;variant=secondary&amp;size=sm&amp;mode=dark"><img alt="GitHub Sponsors" src="https://www.shieldcn.dev/badge/Sponsor-GitHub-ea4aaa.svg?logo=githubsponsors&amp;variant=secondary&amp;size=sm&amp;mode=light"></picture>
+Drawy is a real-time collaborative drawing app powered by Excalidraw and built for the Cloudflare edge.
 
----
+I wanted an Excalidraw-based app that supports multiple persistent boards and is easy to self-host. Drawy adds a collaborative backend using Cloudflare Durable Objects and D1 while keeping Excalidraw as the whiteboard experience. The Cloudflare edition also stores uploaded assets in R2 and runs the app and realtime rooms in a single Worker.
 
-# Introducing Drawy (Cloudflare Workers + D1 edition)
+The goal is simple: deploy it yourself, create as many boards as you need, and collaborate in real time.
 
-A real time collaboration capable drawing app(powered by Excalidraw) which is easy to deploy and self host built with the tech stack you already know.
-A easily selfhostable collaborative whiteboard powered by Excalidraw, Durable Objects, and D1.
-Got tired of the single board limitation in excalidraw and wanted something I could actually deploy myself. Though the official Excalidraw Docker image is easy to run,
-but it doesn't provide a collaboration without a paid membership Drawy adds a persistent, collaborative backend using Durable Objects and D1 while
-keeping Excalidraw as the whiteboard experience. Also, there are several similar alternatives like this, but tbh who wants to spin 2 3
-containers when everything can be compressed into one. Any one can deploy it on Vercel / Netlify like serverless platform..
-The goal is simple: deploy it anywhere, create virtually unlimited boards, and collaborate in real time.
-
-A real time collaboration capable drawing app(powered by Excalidraw) which is easy to deploy and host +
-built with the tech stack you already know.
-
-[![drawy demo](https://img.youtube.com/vi/CLnAY4AO0yY/hqdefault.jpg)](http://www.youtube.com/watch?v=CLnAY4AO0yY "drawy + partykit")
+[![Drawy demo](https://img.youtube.com/vi/CLnAY4AO0yY/hqdefault.jpg)](https://www.youtube.com/watch?v=CLnAY4AO0yY "Drawy demo")
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPratyay360%2Fdrawy&env=VITE_PARTYKIT_URL,PARTYKIT_SECRET,SESSION_SECRET&project-name=drawy&repository-name=drawy)
 
-[use now](https://drawy.pratyay.online)
+[Try Drawy](https://drawy.pratyay.online)
 
-## host it on your own Cloudflare account: D1 for data, R2 for assets, and one Worker for the app and the realtime rooms, built with [nitro](https://nitro.build/)
+## Deploy to Cloudflare Workers
 
-## nitro is easy to deploy so no issues [deploy adapter](https://nitro.build/deploy)
+The Cloudflare edition uses D1 for data, R2 for uploaded assets, and a single Worker for the app and realtime rooms. It’s built with Nitro and targets the `cloudflare_module` preset.
 
-## deploy to cloudflare workers
-
-The build targets the `cloudflare_module` Nitro preset, so the app ships as a
-Cloudflare Worker. `wrangler.jsonc` in the repository root is the worker
-configuration.
+The repository’s `wrangler.jsonc` contains the Worker configuration. To deploy:
 
 ```bash
 bun install
-bunx wrangler d1 create drawy            # copy database_id into wrangler.jsonc
+bunx wrangler d1 create drawy
+# Copy the returned database\_id into wrangler.jsonc
 bunx wrangler r2 bucket create drawy-assets
-bun run db:migrate:remote                # apply drizzle migrations to D1
-bunx wrangler secret put SESSION_SECRET
-bun run build                            # writes .output/server and .output/public
-bun run deploy                           # build + wrangler deploy
+bun run db:migrate:remote
+bunx wrangler secret put SESSION\_SECRET
+bun run build
+bun run deploy
 ```
-
-Data lives in D1 (`env.DB`, SQLite via drizzle) and uploaded canvas assets
-live in R2 (`env.FILES`, served from `/assets/*`). Neither needs a connection
-string or an API key; the bindings in `wrangler.jsonc` are enough.
-
-The worker is served from `https://<name>.<your-subdomain>.workers.dev`.
-Variables prefixed with `VITE_` (`VITE_SITE_URL`, optionally
-`VITE_PARTYKIT_URL`) are inlined at build time, so set them before building.
-`VITE_PARTYKIT_URL` can stay unset: the realtime rooms ride along in the same
-worker (`/parties/main`, `/parties/rooms`), so clients talk to the app's own
-origin and one `bun run deploy` publishes the app and the collaboration
-backend together.
-
-## Durable Objects for real time collaboration
-
-With [Excalidraw canvas](https://npmx.dev/package/@excalidraw/excalidraw) with
-[library Suppport](https://libraries.excalidraw.com/?theme=light&sort=default)
-
-The rooms run as Durable Objects in your own Cloudflare account, so there is
-no third-party realtime platform in between you and Cloudflare.
-
-Host your own version, for privacy and owning your own data also relying on the
-hosted instance is not recommended cz (I am also on the free tier and can go off anytime on
-exhausting the limits).
-
-Refer to `.env.example` for the naming conventions of .env also you can use
-[mise](https://mise.jdx.dev/) for managing dev enviournment variables ..
-
-tech stack
-
-1. Durable Objects (Cloudflare) for realtime rooms
-2. D1 (SQLite) for canvas storage and R2 for uploaded assets, through Drizzle ORM
-3. Tanstack start(frontend)
-4. vite-plus + nub (for dependency management)
-
-If this has helped you, consider [supporting me](https://pratyayupi.surge.sh/).

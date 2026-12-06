@@ -33,6 +33,9 @@ interface UseCanvasHandlersOptions {
 		| import("@excalidraw/excalidraw/types").ExcalidrawImperativeAPI
 		| null;
 	isSavingRef: React.RefObject<boolean>;
+	realtimeRef: React.RefObject<
+		import("../../utils/canvas-realtime").CanvasRealtime | null
+	>;
 	applyingRemoteRef: React.RefObject<boolean>;
 	lastLocalEditRef: React.RefObject<number>;
 	lastSavedData: React.RefObject<{
@@ -46,6 +49,7 @@ export function useCanvasHandlers({
 	filesRef,
 	excalidrawAPI,
 	isSavingRef,
+	realtimeRef,
 	applyingRemoteRef,
 	lastLocalEditRef,
 	lastSavedData,
@@ -73,15 +77,24 @@ export function useCanvasHandlers({
 				"Saving canvas",
 			);
 			setSaveStatus("saved");
+			realtimeRef.current?.broadcastSaved();
 		} catch (error) {
 			console.error("Failed to save canvas:", error);
 			setSaveStatus("unsaved");
 		} finally {
 			isSavingRef.current = false;
 		}
-	}, [id, setSaveStatus, isSavingRef, filesRef]);
+	}, [id, setSaveStatus, isSavingRef, realtimeRef, filesRef]);
 
-	const broadcastScene = useCallback(() => {}, []);
+	const broadcastScene = useCallback(
+		(
+			excalidrawElements: readonly import("@excalidraw/excalidraw/element/types").OrderedExcalidrawElement[],
+			files?: BinaryFiles,
+		) => {
+			realtimeRef.current?.broadcastScene(excalidrawElements, files);
+		},
+		[realtimeRef],
+	);
 
 	const handleExcalidrawChange = useCallback(
 		(
@@ -194,7 +207,7 @@ export function useCanvasHandlers({
 			};
 
 			if (elementsChanged || filesChanged) {
-				broadcastScene();
+				broadcastScene(excalidrawElements, currentFiles);
 			}
 		},
 		[
