@@ -29,10 +29,16 @@
       { "name": "Api", "class_name": "ApiServer" },
     ],
   },
+  // v1 was deployed with the two original classes. New classes need their
+  // own migration entry with a unique tag; editing v1 does not register them.
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["EditorServer", "OccupancyServer", "ApiServer"],
+      "new_sqlite_classes": ["EditorServer", "OccupancyServer"],
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["ApiServer"],
     },
   ],
   "assets": {
