@@ -4,17 +4,15 @@ import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { PublicPage } from "#/components/public-page";
-import { canonicalLink } from "#/lib/site";
+import { canonicalLink, socialMeta } from "#/lib/site";
 
 export const Route = createFileRoute("/changelog")({
 	head: () => ({
-		meta: [
-			{ title: "Changelog — Drawy" },
-			{
-				name: "description",
-				content: "What changed in Drawy, release by release.",
-			},
-		],
+		meta: socialMeta({
+			title: "Changelog — Drawy",
+			description: "What changed in Drawy, release by release.",
+			path: "/changelog",
+		}),
 		links: [canonicalLink("/changelog")],
 	}),
 	component: ChangelogPage,

@@ -5,17 +5,15 @@ import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { PublicPage } from "#/components/public-page";
 import { CONTACT_URL } from "#/components/site-footer";
-import { canonicalLink } from "#/lib/site";
+import { canonicalLink, socialMeta } from "#/lib/site";
 
 export const Route = createFileRoute("/terms")({
 	head: () => ({
-		meta: [
-			{ title: "Terms of Service — Drawy" },
-			{
-				name: "description",
-				content: "The terms that govern your access to and use of Drawy.",
-			},
-		],
+		meta: socialMeta({
+			title: "Terms of Service — Drawy",
+			description: "The terms that govern your access to and use of Drawy.",
+			path: "/terms",
+		}),
 		links: [canonicalLink("/terms")],
 	}),
 	component: TermsPage,

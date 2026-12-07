@@ -5,6 +5,7 @@ import type {
 	ExcalidrawImperativeAPI,
 } from "@excalidraw/excalidraw/types";
 import { create } from "zustand";
+import { emitDevtoolsEvent } from "#/integrations/devtools/events";
 import type { CanvasData } from "#/services/canvases";
 
 export type SaveStatus = "saved" | "unsaved" | "saving";
@@ -73,7 +74,17 @@ const initialState = {
 export const useCanvasStore = create<CanvasState>((set) => ({
 	...initialState,
 
-	setCanvasData: (canvasData) => set({ canvasData }),
+	setCanvasData: (canvasData) => {
+		set({ canvasData });
+		emitDevtoolsEvent("canvas-action", {
+			action: "set-canvas-data",
+			timestamp: Date.now(),
+			details: {
+				loaded: Boolean(canvasData),
+				elementCount: canvasData?.elements.length ?? 0,
+			},
+		});
+	},
 	setLoading: (loading) => set({ loading }),
 	setLoadError: (loadError) => set({ loadError }),
 	setIsChangingCanvas: (isChangingCanvas) => set({ isChangingCanvas }),
@@ -82,7 +93,14 @@ export const useCanvasStore = create<CanvasState>((set) => ({
 	setExcalidrawAPI: (excalidrawAPI) => set({ excalidrawAPI }),
 	setExcalidrawModule: (excalidrawModule) => set({ excalidrawModule }),
 	setModuleError: (moduleError) => set({ moduleError }),
-	setSaveStatus: (saveStatus) => set({ saveStatus }),
+	setSaveStatus: (saveStatus) => {
+		set({ saveStatus });
+		emitDevtoolsEvent("canvas-action", {
+			action: "set-save-status",
+			timestamp: Date.now(),
+			details: { saveStatus },
+		});
+	},
 	setCollaborators: (collaborators) => set({ collaborators }),
 	setIsEditingTitle: (isEditingTitle) => set({ isEditingTitle }),
 	setTitleInput: (titleInput) => set({ titleInput }),

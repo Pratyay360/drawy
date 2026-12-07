@@ -5,17 +5,15 @@ import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { PublicPage } from "#/components/public-page";
 import { CONTACT_URL } from "#/components/site-footer";
-import { canonicalLink } from "#/lib/site";
+import { canonicalLink, socialMeta } from "#/lib/site";
 
 export const Route = createFileRoute("/cookies")({
 	head: () => ({
-		meta: [
-			{ title: "Cookie Policy — Drawy" },
-			{
-				name: "description",
-				content: "How Drawy uses cookies and similar technologies.",
-			},
-		],
+		meta: socialMeta({
+			title: "Cookie Policy — Drawy",
+			description: "How Drawy uses cookies and similar technologies.",
+			path: "/cookies",
+		}),
 		links: [canonicalLink("/cookies")],
 	}),
 	component: CookiePolicyPage,

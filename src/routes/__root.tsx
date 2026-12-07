@@ -12,12 +12,9 @@ import { AppThemeProvider } from "../components/app-theme-provider";
 import { GlobalDialogs } from "../components/global-dialogs";
 import { SiteFooter } from "../components/site-footer";
 import { SiteHeader } from "../components/site-header";
+import { SITE_DESCRIPTION, SITE_NAME, socialMeta } from "#/lib/site";
 import "../styles.css";
 
-/**
- * Restores the persisted theme + mode before first paint (no flash).
- * Mirrors readStored* / getEffectiveMode in hooks/usetheme.ts.
- */
 const themeScript = `(function(){try{var n=localStorage.getItem("drawy-theme");var names=["butter","neutral","matcha","stone","y2k","gothic"];if(!n||names.indexOf(n)<0){n="butter";}var darkOnly={gothic:1};var p=localStorage.getItem("drawy-theme-mode")||"system";var m;if(darkOnly[n]){m="dark";}else if(p==="light"||p==="dark"){m=p;}else{m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}var r=document.documentElement;r.classList.toggle("dark",m==="dark");r.dataset.theme=m;r.dataset.appTheme=n;r.style.colorScheme=m;}catch(e){}})();`;
 
 interface MyRouterContext {
@@ -34,13 +31,11 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         name: "viewport",
         content: "width=device-width, initial-scale=1",
       },
-      {
-        title: "Drawy",
-      },
-      {
-        name: "description",
-        content: "Drawy — a collaborative drawing workspace.",
-      },
+      ...socialMeta({
+        title: SITE_NAME,
+        description: SITE_DESCRIPTION,
+        path: "/",
+      }),
     ],
     links: [
       { rel: "icon", href: "/favicon.ico", sizes: "32x32" },

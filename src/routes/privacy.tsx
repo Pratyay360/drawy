@@ -4,18 +4,16 @@ import { VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { PublicPage } from "#/components/public-page";
-import { canonicalLink } from "#/lib/site";
+import { canonicalLink, socialMeta } from "#/lib/site";
 
 export const Route = createFileRoute("/privacy")({
 	head: () => ({
-		meta: [
-			{ title: "Privacy Policy — Drawy" },
-			{
-				name: "description",
-				content:
-					"How Drawy collects, uses and protects your data. Read the full privacy policy.",
-			},
-		],
+		meta: socialMeta({
+			title: "Privacy Policy — Drawy",
+			description:
+				"How Drawy collects, uses and protects your data. Read the full privacy policy.",
+			path: "/privacy",
+		}),
 		links: [canonicalLink("/privacy")],
 	}),
 	component: PrivacyPage,

@@ -17,18 +17,16 @@ import {
 	Users,
 } from "lucide-react";
 import { PublicPage } from "#/components/public-page";
-import { canonicalLink } from "#/lib/site";
+import { canonicalLink, socialMeta } from "#/lib/site";
 
 export const Route = createFileRoute("/about")({
 	head: () => ({
-		meta: [
-			{ title: "About Drawy" },
-			{
-				name: "description",
-				content:
-					"Drawy is a collaborative drawing workspace built on Excalidraw, with real-time multiplayer, version history and shareable links.",
-			},
-		],
+		meta: socialMeta({
+			title: "About Drawy",
+			description:
+				"Drawy is a collaborative drawing workspace built on Excalidraw, with real-time multiplayer, version history and shareable links.",
+			path: "/about",
+		}),
 		links: [canonicalLink("/about")],
 	}),
 	component: AboutPage,

@@ -9,18 +9,16 @@ import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileDown, MessageCircle, Rocket } from "lucide-react";
 import { PublicPage } from "#/components/public-page";
-import { canonicalLink } from "#/lib/site";
+import { canonicalLink, socialMeta } from "#/lib/site";
 
 export const Route = createFileRoute("/help")({
 	head: () => ({
-		meta: [
-			{ title: "Help — Drawy" },
-			{
-				name: "description",
-				content:
-					"Answers to common Drawy questions: accounts, autosave, sharing, version history, libraries and exports.",
-			},
-		],
+		meta: socialMeta({
+			title: "Help — Drawy",
+			description:
+				"Answers to common Drawy questions: accounts, autosave, sharing, version history, libraries and exports.",
+			path: "/help",
+		}),
 		links: [canonicalLink("/help")],
 	}),
 	component: HelpPage,
