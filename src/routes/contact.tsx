@@ -15,7 +15,8 @@ export const Route = createFileRoute("/contact")({
 	head: () => ({
 		meta: socialMeta({
 			title: "Contact — Drawy",
-			description: "Report a bug, request a feature or ask a question about Drawy.",
+			description:
+				"Report a bug, request a feature or ask a question about Drawy.",
 			path: "/contact",
 		}),
 		links: [canonicalLink("/contact")],
