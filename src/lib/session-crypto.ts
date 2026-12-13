@@ -119,19 +119,38 @@ async function derivePbkdf2(
 	salt: Uint8Array<ArrayBuffer>,
 	iterations: number,
 ): Promise<Uint8Array> {
-	const key = await crypto.subtle.importKey(
-		"raw",
-		encoder.encode(password),
-		"PBKDF2",
-		false,
-		["deriveBits"],
-	);
-	const bits = await crypto.subtle.deriveBits(
-		{ name: "PBKDF2", hash: "SHA-256", salt, iterations },
-		key,
-		PBKDF2_KEY_BITS,
-	);
-	return new Uint8Array(bits);
+	try {
+		const key = await crypto.subtle.importKey(
+			"raw",
+			encoder.encode(password),
+			"PBKDF2",
+			false,
+			["deriveBits"],
+		);
+		const bits = await crypto.subtle.deriveBits(
+			{ name: "PBKDF2", hash: "SHA-256", salt, iterations },
+			key,
+			PBKDF2_KEY_BITS,
+		);
+		return new Uint8Array(bits);
+	} catch {
+		// Hosted Workers cap WebCrypto PBKDF2 at 100,000 iterations and the
+		// limit is not configurable (workerd issue #1346). node:crypto, via
+		// nodejs_compat, derives through BoringSSL without that cap.
+		const nodeCrypto = await import("node:crypto");
+		const derived = nodeCrypto.pbkdf2Sync(
+			encoder.encode(password),
+			salt,
+			iterations,
+			PBKDF2_KEY_BITS / 8,
+			"sha256",
+		);
+		return new Uint8Array(
+			derived.buffer,
+			derived.byteOffset,
+			derived.byteLength,
+		);
+	}
 }
 
 export async function hashSessionPassword(password: string): Promise<string> {
