@@ -80,10 +80,8 @@ export class CanvasRealtime {
 
 		const ydoc = new Y.Doc({ gc: true });
 		const awareness = new awarenessProtocol.Awareness(ydoc);
-		awareness.setLocalState(null);
-		awareness.setLocalStateField("user", {
-			name: this.username,
-			color: this.presenceColor,
+		awareness.setLocalState({
+			user: { name: this.username, color: this.presenceColor },
 		});
 
 		const onAwarenessUpdate = (
@@ -123,6 +121,18 @@ export class CanvasRealtime {
 			encoding.writeVarUint(syncEncoder, messageSync);
 			syncProtocol.writeSyncStep1(syncEncoder, ydoc);
 			this.sendY(encoding.toUint8Array(syncEncoder), ySocket);
+
+			// Announce our awareness state to the server immediately.
+			const awarenessEncoder = encoding.createEncoder();
+			encoding.writeVarUint(awarenessEncoder, messageAwareness);
+			encoding.writeVarUint8Array(
+				awarenessEncoder,
+				awarenessProtocol.encodeAwarenessUpdate(awareness, [
+					awareness.clientID,
+				]),
+			);
+			this.sendY(encoding.toUint8Array(awarenessEncoder), ySocket);
+
 			const queryEncoder = encoding.createEncoder();
 			encoding.writeVarUint(queryEncoder, messageQueryAwareness);
 			encoding.writeVarUint8Array(
