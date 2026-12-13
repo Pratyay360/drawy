@@ -82,8 +82,10 @@ export class EditorServer extends DurableObject<EditorEnv> {
 		ws: WebSocket,
 		message: string | ArrayBuffer,
 	) {
-		const client = this.clients.get(ws);
-		if (!client) return;
+		// Hibernation can recreate this DO in a fresh isolate for an existing
+		// socket: fetch() never re-runs, so rebuild in-memory state instead of
+		// dropping every message (which silently killed presence in prod).
+		this.ensureConnection(ws);
 
 		if (typeof message === "string") {
 			try {
@@ -115,28 +117,46 @@ export class EditorServer extends DurableObject<EditorEnv> {
 
 	private removeClient(ws: WebSocket) {
 		const client = this.clients.get(ws);
-		if (!client) return;
-		this.clients.delete(ws);
-		if (this.awareness && client.controlledStates.size > 0) {
-			awarenessProtocol.removeAwarenessStates(
-				this.awareness,
-				[...client.controlledStates],
-				null,
-			);
+		if (client) {
+			this.clients.delete(ws);
+			if (this.awareness && client.controlledStates.size > 0) {
+				awarenessProtocol.removeAwarenessStates(
+					this.awareness,
+					[...client.controlledStates],
+					null,
+				);
+			}
 		}
+		// After a hibernation wake the in-memory map is empty even though a
+		// socket closed; still refresh occupancy for the remaining sockets.
+		if (!this.roomName) this.roomName = this.ctx.id.name ?? "";
 		void this.reportOccupancy();
+	}
+
+	/** Rebuild per-socket/room state when a hibernated socket wakes a fresh
+	 * DO isolate where fetch() (and thus clients/doc) never re-ran. */
+	private ensureConnection(ws: WebSocket): Client {
+		const existing = this.clients.get(ws);
+		if (existing) return existing;
+		this.ensureDoc();
+		if (!this.roomName) this.roomName = this.ctx.id.name ?? "";
+		const client: Client = { controlledStates: new Set<number>() };
+		this.clients.set(ws, client);
+		return client;
 	}
 
 	/** Publish this room's presence count to the occupancy singleton so
 	 * canvases the user is not editing can still show live presence. */
 	private async reportOccupancy() {
+		const room = this.roomName || this.ctx.id.name || "";
+		if (!room) return;
 		try {
 			const rooms = this.env.Rooms.getByName(SINGLETON_ROOM_ID);
 			await rooms.fetch(
 				new Request("https://occupancy.local/", {
 					method: "POST",
 					body: JSON.stringify({
-						room: this.roomName,
+						room,
 						count: this.ctx.getWebSockets("presence").length,
 					}),
 				}),
