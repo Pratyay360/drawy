@@ -5,9 +5,14 @@ export function GlobalDialogs() {
 
 	useEffect(() => {
 		let cancelled = false;
-		void import("./dialogs").then((module) => {
-			if (!cancelled) setDialogs(() => module.Dialogs);
-		});
+		void import("./dialogs")
+			.then((module) => {
+				if (!cancelled) setDialogs(() => module.Dialogs);
+			})
+			.catch((error) => {
+				// Dialogs are optional chrome; the app stays usable without them.
+				console.error("Failed to load dialogs module:", error);
+			});
 		return () => {
 			cancelled = true;
 		};

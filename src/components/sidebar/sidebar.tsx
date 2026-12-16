@@ -9,17 +9,11 @@ import {
 	SideNavSection,
 	useSideNavCollapse,
 } from "@astryxdesign/core/SideNav";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import {
-	FileText,
-	Library,
-	Loader2,
-	PenTool,
-	Plus,
-	Trash2,
-} from "lucide-react";
+import { FileText, Library, PenTool, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
 import { useSidebarStore } from "#/stores/sidebar";
 import {
@@ -220,7 +214,7 @@ export function Sidebar() {
 			{isLoadingCanvases && canvases.length === 0 ? (
 				<SideNavSection title="Loading" isHeaderHidden>
 					<VStack gap={2} hAlign="center" padding={3}>
-						<Icon icon={Loader2} size="sm" />
+						<Spinner size="sm" />
 						<Text type="supporting">Loading drawings…</Text>
 						<Text type="supporting">Slow network — hang tight</Text>
 					</VStack>
@@ -235,7 +229,6 @@ export function Sidebar() {
 							label="Retry"
 							variant="ghost"
 							size="sm"
-							icon={<Icon icon={Loader2} size="sm" />}
 							onClick={loadCanvases}
 						/>
 						{canvases.length > 0 && (
@@ -258,7 +251,7 @@ export function Sidebar() {
 									endContent={
 										canvas.isOwner ? (
 											deletingId === canvas.id ? (
-												<Icon icon={Loader2} size="sm" />
+												<Spinner size="sm" />
 											) : (
 												<IconButton
 													label="Delete canvas"
@@ -288,7 +281,7 @@ export function Sidebar() {
 									endContent={
 										canvas.isOwner ? (
 											deletingId === canvas.id ? (
-												<Icon icon={Loader2} size="sm" />
+												<Spinner size="sm" />
 											) : (
 												<IconButton
 													label="Delete canvas"
@@ -320,7 +313,7 @@ export function Sidebar() {
 					)}
 					{isLoadingCanvases && canvases.length > 0 && (
 						<VStack gap={1} hAlign="center" padding={2}>
-							<Icon icon={Loader2} size="sm" />
+							<Spinner size="sm" />
 							<Text type="supporting">Refreshing…</Text>
 						</VStack>
 					)}

@@ -1,3 +1,4 @@
+import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
@@ -6,11 +7,12 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Globe, Loader2, PenTool, Plus, Trash2 } from "lucide-react";
+import { Globe, PenTool, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NOINDEX_META } from "#/lib/site";
 import { Sidebar } from "../../components/sidebar";
@@ -74,6 +76,8 @@ function Home() {
 	const [loadError, setLoadError] = useState<string | null>(null);
 	const [isCreating, setIsCreating] = useState(false);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
+	const [pendingDelete, setPendingDelete] = useState<Canvas | null>(null);
+	const [actionError, setActionError] = useState<string | null>(null);
 	const canvasesRef = useRef(canvases);
 	canvasesRef.current = canvases;
 
@@ -128,19 +132,21 @@ function Home() {
 			void navigate({ to: "/canvas/$id", params: { id: canvas.id } });
 		} catch (error) {
 			console.error("Failed to create canvas:", error);
+			setActionError("Couldn't create a new canvas. Please try again.");
 		} finally {
 			setIsCreating(false);
 		}
 	}
 
-	async function handleDelete(canvasId: string, event: React.MouseEvent) {
-		event.preventDefault();
-		event.stopPropagation();
+	async function handleDelete(canvasId: string) {
 		setDeletingId(canvasId);
+		setActionError(null);
 		try {
 			await withTimeout(deleteCanvas(canvasId), 12000, "Delete canvas");
+			setPendingDelete(null);
 		} catch (error) {
 			console.error("Failed to delete canvas:", error);
+			setActionError("Couldn't delete that drawing. Please try again.");
 		} finally {
 			setDeletingId(null);
 		}
@@ -149,7 +155,7 @@ function Home() {
 	return (
 		<AppShell contentPadding={4} sideNav={<Sidebar />}>
 			<VStack gap={5} maxWidth={960}>
-				<HStack justify="between" align="center">
+				<HStack justify="between" align="center" wrap="wrap" gap={2}>
 					<VStack gap={1}>
 						<Heading level={1}>Drawings</Heading>
 						<Text type="supporting">
@@ -166,11 +172,25 @@ function Home() {
 					/>
 				</HStack>
 
+				{actionError && (
+					<Card variant="muted" padding={3} role="alert">
+						<HStack justify="between" align="center" gap={2}>
+							<Text type="supporting">{actionError}</Text>
+							<Button
+								label="Dismiss"
+								variant="ghost"
+								size="sm"
+								onClick={() => setActionError(null)}
+							/>
+						</HStack>
+					</Card>
+				)}
+
 				{isLoading && canvases.length === 0 ? (
 					<Card variant="muted" padding={6}>
 						<Center>
 							<VStack gap={2} hAlign="center">
-								<Icon icon={Loader2} size="lg" />
+								<Spinner size="xl" />
 								<Text type="supporting">Loading drawings…</Text>
 								<Text type="supporting">Slow network — hang tight</Text>
 							</VStack>
@@ -184,11 +204,7 @@ function Home() {
 								<Text type="supporting" justify="center">
 									{loadError}
 								</Text>
-								<Button
-									label="Retry"
-									icon={<Icon icon={Loader2} size="sm" />}
-									onClick={loadCanvases}
-								/>
+								<Button label="Retry" onClick={loadCanvases} />
 								{canvases.length > 0 && (
 									<Text type="supporting">Showing cached drawings below</Text>
 								)}
@@ -199,7 +215,7 @@ function Home() {
 					<>
 						{isLoading && (
 							<HStack gap={2} align="center">
-								<Icon icon={Loader2} size="sm" />
+								<Spinner size="sm" />
 								<Text type="supporting">Refreshing…</Text>
 							</HStack>
 						)}
@@ -208,12 +224,25 @@ function Home() {
 								<Card
 									key={canvas.id}
 									padding={3}
+									role="button"
+									tabIndex={0}
+									aria-label={`Open drawing ${canvas.title}`}
+									className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 									onClick={() =>
 										navigate({
 											to: "/canvas/$id",
 											params: { id: canvas.id },
 										})
 									}
+									onKeyDown={(event) => {
+										if (event.key === "Enter" || event.key === " ") {
+											event.preventDefault();
+											void navigate({
+												to: "/canvas/$id",
+												params: { id: canvas.id },
+											});
+										}
+									}}
 								>
 									<VStack gap={2}>
 										<HStack justify="between" align="center" gap={2}>
@@ -240,14 +269,18 @@ function Home() {
 											</VStack>
 											{canvas.isOwner &&
 												(deletingId === canvas.id ? (
-													<Icon icon={Loader2} size="sm" />
+													<Spinner size="sm" />
 												) : (
 													<IconButton
 														label="Delete drawing"
 														variant="ghost"
 														size="sm"
 														icon={<Icon icon={Trash2} size="sm" />}
-														onClick={(e) => handleDelete(canvas.id, e)}
+														onClick={(event) => {
+															event.preventDefault();
+															event.stopPropagation();
+															setPendingDelete(canvas);
+														}}
 														tooltip="Delete drawing"
 													/>
 												))}
@@ -279,6 +312,20 @@ function Home() {
 					</Card>
 				)}
 			</VStack>
+			<AlertDialog
+				isOpen={pendingDelete !== null}
+				onOpenChange={(open) => {
+					if (!open) setPendingDelete(null);
+				}}
+				title={`Delete "${pendingDelete?.title ?? ""}"?`}
+				description="This removes the drawing for you and everyone it was shared with. It cannot be undone."
+				actionLabel="Delete"
+				actionVariant="destructive"
+				isActionLoading={deletingId !== null}
+				onAction={() => {
+					if (pendingDelete) void handleDelete(pendingDelete.id);
+				}}
+			/>
 		</AppShell>
 	);
 }

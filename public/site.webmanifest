@@ -1,0 +1,21 @@
+{
+	"name": "Drawy",
+	"short_name": "Drawy",
+	"description": "A collaborative drawing workspace with real-time multiplayer, version history and shareable links.",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#fdfbe4",
+	"theme_color": "#fdfbe4",
+	"icons": [
+		{
+			"src": "/icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		}
+	]
+}

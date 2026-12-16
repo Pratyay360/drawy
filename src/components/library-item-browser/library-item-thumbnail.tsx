@@ -1,6 +1,7 @@
 import { Icon } from "@astryxdesign/core/Icon";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
-import { ImageOff, Loader2 } from "lucide-react";
+import { ImageOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const thumbnailUrlCache = new Map<string, string>();
@@ -80,5 +81,5 @@ export function LibraryItemThumbnail({
 	if (failed) {
 		return <Icon icon={ImageOff} size="sm" />;
 	}
-	return <Icon icon={Loader2} size="sm" />;
+	return <Spinner size="sm" />;
 }

@@ -6,10 +6,14 @@ import { useSideNavCollapse } from "@astryxdesign/core/SideNav";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { LogOut, Mail } from "lucide-react";
+import { Coffee, LogOut, Mail, Star } from "lucide-react";
 import { memo, useEffect, useState } from "react";
 import { WebsiteCarbonBadge } from "react-websitecarbon-badge";
-import { CONTACT_URL } from "#/components/site-footer";
+import {
+	BUY_ME_A_COFFEE_URL,
+	CONTACT_URL,
+	GITHUB_URL,
+} from "#/components/site-footer";
 import { useTheme } from "#/hooks/usetheme";
 import { getCurrentUser, logout } from "#/lib/session";
 import { useSidebarStore } from "#/stores/sidebar";
@@ -138,6 +142,26 @@ export function SidebarFooter() {
 				size="sm"
 				icon={<Icon icon={Mail} size="sm" />}
 				href={CONTACT_URL}
+				target="_blank"
+				rel="noopener noreferrer"
+				width="100%"
+			/>
+			<Button
+				label="Buy me a coffee"
+				variant="ghost"
+				size="sm"
+				icon={<Icon icon={Coffee} size="sm" />}
+				href={BUY_ME_A_COFFEE_URL}
+				target="_blank"
+				rel="noopener noreferrer"
+				width="100%"
+			/>
+			<Button
+				label="Star on GitHub"
+				variant="ghost"
+				size="sm"
+				icon={<Icon icon={Star} size="sm" />}
+				href={GITHUB_URL}
 				target="_blank"
 				rel="noopener noreferrer"
 				width="100%"

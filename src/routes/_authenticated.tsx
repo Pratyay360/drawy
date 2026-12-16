@@ -1,10 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-
+import { NotFoundPage } from "#/components/not-found-page";
 import { getCurrentUser } from "#/lib/session";
-
-function NotFound() {
-	return <p>Not found</p>;
-}
 
 export const Route = createFileRoute("/_authenticated")({
 	beforeLoad: async () => {
@@ -12,5 +8,5 @@ export const Route = createFileRoute("/_authenticated")({
 		if (!user) throw redirect({ to: "/login" });
 	},
 	component: Outlet,
-	notFoundComponent: NotFound,
+	notFoundComponent: NotFoundPage,
 });

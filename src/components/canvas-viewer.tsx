@@ -3,11 +3,12 @@ import { Button } from "@astryxdesign/core/Button";
 import { Center } from "@astryxdesign/core/Center";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { useNavigate } from "@tanstack/react-router";
-import { Eye, Loader2, LogIn, PenTool, RefreshCw } from "lucide-react";
+import { Eye, LogIn, PenTool, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTheme } from "../hooks/usetheme";
 import {
@@ -114,7 +115,7 @@ export function CanvasViewer({ id }: { id: string }) {
 			<AppShell contentPadding={0}>
 				<Center height="100%">
 					<VStack gap={2} hAlign="center">
-						<Icon icon={Loader2} size="lg" />
+						<Spinner size="xl" />
 						<Text type="supporting">Loading shared drawing…</Text>
 					</VStack>
 				</Center>
@@ -157,7 +158,7 @@ export function CanvasViewer({ id }: { id: string }) {
 				height="fill"
 				header={
 					<LayoutHeader hasDivider padding={2}>
-						<HStack justify="between" align="center">
+						<HStack justify="between" align="center" wrap="wrap" gap={2}>
 							<HStack gap={2} align="center">
 								<Icon icon={PenTool} size="sm" />
 								<Text weight="medium" maxLines={1}>
@@ -219,7 +220,7 @@ export function CanvasViewer({ id }: { id: string }) {
 								) : (
 									<Center height="100%">
 										<VStack gap={2} hAlign="center">
-											<Icon icon={Loader2} size="lg" />
+											<Spinner size="xl" />
 											<Text type="supporting">Loading viewer...</Text>
 										</VStack>
 									</Center>

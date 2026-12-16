@@ -59,12 +59,13 @@ export default defineConfig({
 			},
 		}),
 		// Prerender is off, so generate the sitemap from the public routes directly.
+		// "/" is left out: it is the authenticated workspace, which redirects to
+		// /login when signed out and carries a noindex tag either way.
 		sitemap({
 			hostname: "https://drawy.pratyay.online",
 			outDir: ".output/public",
 			generateRobotsTxt: false,
 			dynamicRoutes: [
-				"/",
 				"/about",
 				"/changelog",
 				"/contact",
@@ -74,6 +75,28 @@ export default defineConfig({
 				"/privacy",
 				"/terms",
 			],
+			changefreq: {
+				"*": "weekly",
+				"/about": "monthly",
+				"/help": "monthly",
+				"/changelog": "weekly",
+				"/login": "yearly",
+				"/contact": "yearly",
+				"/privacy": "yearly",
+				"/terms": "yearly",
+				"/cookies": "yearly",
+			},
+			priority: {
+				"*": 0.5,
+				"/about": 0.9,
+				"/help": 0.9,
+				"/changelog": 0.7,
+				"/contact": 0.6,
+				"/login": 0.6,
+				"/privacy": 0.3,
+				"/terms": 0.3,
+				"/cookies": 0.3,
+			},
 		}),
 		// Keep Sentry last so its build-time plugins see the final output.
 		sentryTanstackStart({

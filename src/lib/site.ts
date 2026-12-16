@@ -79,6 +79,7 @@ export function socialMeta({
 		{ property: "og:description", content: description },
 		{ property: "og:url", content: siteUrl(path) },
 		{ property: "og:image", content: imageUrl },
+		{ property: "og:image:type", content: "image/png" },
 		{ property: "og:image:width", content: "1200" },
 		{ property: "og:image:height", content: "630" },
 		{ property: "og:image:alt", content: title },
@@ -86,8 +87,55 @@ export function socialMeta({
 		{ name: "twitter:title", content: title },
 		{ name: "twitter:description", content: description },
 		{ name: "twitter:image", content: imageUrl },
+		{ name: "twitter:image:alt", content: title },
 	];
 }
+
+/**
+ * An inline JSON-LD script entry for a route's `head().scripts`. The `<` is
+ * escaped so page data can never terminate the script tag early.
+ */
+export function jsonLd(data: Record<string, unknown>) {
+	return {
+		type: "application/ld+json",
+		children: JSON.stringify(data).replace(/</g, "\\u003c"),
+	} as const;
+}
+
+/** Site-wide `WebSite` schema, so search engines can attach the site name. */
+export const WEBSITE_JSON_LD = {
+	"@context": "https://schema.org",
+	"@type": "WebSite",
+	name: SITE_NAME,
+	url: SITE_URL,
+	description: SITE_DESCRIPTION,
+} as const;
+
+/** `Organization` schema for the brand behind Drawy. */
+export const ORGANIZATION_JSON_LD = {
+	"@context": "https://schema.org",
+	"@type": "Organization",
+	name: SITE_NAME,
+	url: SITE_URL,
+	logo: siteUrl("/icon-512.png"),
+} as const;
+
+/** `SoftwareApplication` schema describing the Drawy web app. */
+export const SOFTWARE_APPLICATION_JSON_LD = {
+	"@context": "https://schema.org",
+	"@type": "SoftwareApplication",
+	name: SITE_NAME,
+	applicationCategory: "DesignApplication",
+	operatingSystem: "Web",
+	url: SITE_URL,
+	description:
+		"Collaborative drawing workspace built on Excalidraw, with real-time multiplayer, version history and shareable links.",
+	offers: {
+		"@type": "Offer",
+		price: "0",
+		priceCurrency: "USD",
+	},
+} as const;
 
 /**
  * For pages that must stay out of search results: the authenticated app and

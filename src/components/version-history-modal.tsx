@@ -3,9 +3,10 @@ import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { History, Loader2, RotateCcw } from "lucide-react";
+import { History, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useUIStore } from "#/stores/ui";
 import {
@@ -104,7 +105,7 @@ export function VersionHistoryModal() {
 							<Divider />
 							{isLoading ? (
 								<HStack gap={2} align="center">
-									<Icon icon={Loader2} size="sm" />
+									<Spinner size="sm" />
 									<Text type="supporting">Loading versions…</Text>
 								</HStack>
 							) : versions.length > 0 ? (
@@ -141,7 +142,9 @@ export function VersionHistoryModal() {
 								</Text>
 							)}
 							{errorMsg && versions.length > 0 && (
-								<Text type="supporting">{errorMsg}</Text>
+								<Text type="supporting" role="alert">
+									{errorMsg}
+								</Text>
 							)}
 						</VStack>
 					</LayoutContent>

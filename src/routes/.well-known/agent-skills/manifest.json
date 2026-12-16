@@ -1,1 +1,6 @@
-    
+{
+  "name": "Drawy",
+  "description": "Drawy is an excalidraw powered collaborative drawing tool.",
+  "version": "1.0.0",
+  "url": "https://drawy.pratyay.online"
+}

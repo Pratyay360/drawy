@@ -9,16 +9,19 @@ import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileDown, MessageCircle, Rocket } from "lucide-react";
 import { PublicPage } from "#/components/public-page";
-import { canonicalLink, socialMeta } from "#/lib/site";
+import { canonicalLink, jsonLd, socialMeta } from "#/lib/site";
 
 export const Route = createFileRoute("/help")({
 	head: () => ({
-		meta: socialMeta({
-			title: "Help — Drawy",
-			description:
-				"Answers to common Drawy questions: accounts, autosave, sharing, version history, libraries and exports.",
-			path: "/help",
-		}),
+		meta: [
+			...socialMeta({
+				title: "Help — Drawy",
+				description:
+					"Answers to common Drawy questions: accounts, autosave, sharing, version history, libraries and exports.",
+				path: "/help",
+			}),
+		],
+		scripts: [jsonLd(FAQ_JSON_LD)],
 		links: [canonicalLink("/help")],
 	}),
 	component: HelpPage,
@@ -99,6 +102,20 @@ const FAQ = [
 			"Only you, unless you share them. The Privacy Policy explains exactly what we store, why we store it and how long we keep it.",
 	},
 ];
+
+/** Built from the same FAQ the page renders, so markup never drifts from content. */
+const FAQ_JSON_LD = {
+	"@context": "https://schema.org",
+	"@type": "FAQPage",
+	mainEntity: FAQ.map((item) => ({
+		"@type": "Question",
+		name: item.question,
+		acceptedAnswer: {
+			"@type": "Answer",
+			text: item.answer,
+		},
+	})),
+};
 
 function HelpPage() {
 	return (

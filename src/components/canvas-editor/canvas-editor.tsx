@@ -5,6 +5,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -16,7 +17,6 @@ import {
 	History,
 	Image,
 	Layers,
-	Loader2,
 	Pencil,
 	PenTool,
 	Save,
@@ -328,7 +328,7 @@ export function CanvasEditor({
 			<AppShell contentPadding={0} sideNav={<Sidebar />}>
 				<Center height="100%">
 					<VStack gap={2} hAlign="center">
-						<Icon icon={Loader2} size="lg" />
+						<Spinner size="xl" />
 						<Text type="supporting">Loading canvas…</Text>
 						<Text type="supporting">Slow network — hang tight</Text>
 					</VStack>
@@ -349,7 +349,6 @@ export function CanvasEditor({
 						<HStack gap={2}>
 							<Button
 								label="Retry"
-								icon={<Icon icon={Loader2} size="sm" />}
 								onClick={() => void lifecycle.fetchCanvas(id, true)}
 							/>
 							<Button
@@ -390,7 +389,7 @@ export function CanvasEditor({
 				height="fill"
 				header={
 					<LayoutHeader hasDivider padding={2}>
-						<HStack justify="between" align="center">
+						<HStack justify="between" align="center" wrap="wrap" gap={2}>
 							<HStack gap={2} align="center">
 								<IconButton
 									label="Back to workspace"
@@ -423,14 +422,14 @@ export function CanvasEditor({
 								)}
 							</HStack>
 
-							<HStack gap={2} align="center">
+							<HStack gap={2} align="center" wrap="wrap">
 								{lifecycle.collaborators >= 1 && (
 									<Text type="supporting">
 										{lifecycle.collaborators} active{" "}
 										{lifecycle.collaborators === 1 ? "user" : "users"}
 									</Text>
 								)}
-								<Text type="supporting">
+								<Text type="supporting" aria-live="polite">
 									{lifecycle.saveStatus === "saving"
 										? "Saving..."
 										: lifecycle.saveStatus === "saved"
@@ -522,7 +521,7 @@ export function CanvasEditor({
 								) : (
 									<Center height="100%">
 										<VStack gap={2} hAlign="center">
-											<Icon icon={Loader2} size="lg" />
+											<Spinner size="xl" />
 											<Text type="supporting">Loading editor...</Text>
 											<Text type="supporting">
 												Slow network — this can take a moment
@@ -533,7 +532,7 @@ export function CanvasEditor({
 
 								{lifecycle.isChangingCanvas && (
 									<Center height="100%">
-										<Icon icon={Loader2} size="lg" />
+										<Spinner size="xl" />
 									</Center>
 								)}
 							</div>
