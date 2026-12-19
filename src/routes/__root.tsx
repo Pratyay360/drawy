@@ -96,7 +96,7 @@ function Devtools() {
 
 	useEffect(() => {
 		if (process.env.NODE_ENV !== "development") return;
-		Promise.all([
+		void Promise.all([
 			import("@tanstack/react-devtools"),
 			import("@tanstack/react-router-devtools"),
 			import("../integrations/tanstack-query/devtools"),

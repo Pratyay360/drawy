@@ -93,7 +93,7 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 	useEffect(() => {
 		if (typeof window === "undefined") return;
 		let cancelled = false;
-		(async () => {
+		void (async () => {
 			try {
 				setModuleError(null);
 				const mod = await withTimeout(
