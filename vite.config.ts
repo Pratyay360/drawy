@@ -22,9 +22,6 @@ export default defineConfig({
 		noExternal: [],
 	},
 	plugins: [
-		// Must be first: its sub-plugins use enforce: 'pre' to inject source
-		// attributes before framework transforms. removeDevtoolsOnBuild defaults
-		// to true, so devtools imports/JSX are stripped from production builds.
 		devtools({
 			injectSource: { enabled: true },
 			consolePiping: {
@@ -62,30 +59,9 @@ export default defineConfig({
 		// "/" is left out: it is the authenticated workspace, which redirects to
 		// /login when signed out and carries a noindex tag either way.
 		sitemap({
-			hostname: "https://drawy.pratyay.online",
+			hostname: process.env.VITE_SITE_URL,
 			outDir: ".output/public",
 			generateRobotsTxt: false,
-			dynamicRoutes: [
-				"/about",
-				"/changelog",
-				"/contact",
-				"/cookies",
-				"/help",
-				"/login",
-				"/privacy",
-				"/terms",
-			],
-			changefreq: {
-				"*": "weekly",
-				"/about": "monthly",
-				"/help": "monthly",
-				"/changelog": "weekly",
-				"/login": "yearly",
-				"/contact": "yearly",
-				"/privacy": "yearly",
-				"/terms": "yearly",
-				"/cookies": "yearly",
-			},
 			priority: {
 				"*": 0.5,
 				"/about": 0.9,
@@ -98,7 +74,6 @@ export default defineConfig({
 				"/cookies": 0.3,
 			},
 		}),
-		// Keep Sentry last so its build-time plugins see the final output.
 		sentryTanstackStart({
 			org: "pratyaymustafi",
 			project: "drawy",
