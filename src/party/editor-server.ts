@@ -1,20 +1,14 @@
-import { DurableObject } from "cloudflare:workers";
+import { DurableObject, exports } from "cloudflare:workers";
 import * as decoding from "lib0/decoding";
 import * as encoding from "lib0/encoding";
 import * as awarenessProtocol from "y-protocols/awareness";
 import * as syncProtocol from "y-protocols/sync";
 import * as Y from "yjs";
-import type { OccupancyServer } from "./occupancy-server";
 import { SINGLETON_ROOM_ID } from "./room-id";
 
 const messageSync = 0;
 const messageAwareness = 1;
 const messageQueryAwareness = 3;
-
-export type EditorEnv = {
-	Main: DurableObjectNamespace<EditorServer>;
-	Rooms: DurableObjectNamespace<OccupancyServer>;
-};
 
 type RoomTag = "scene" | "presence";
 
@@ -44,7 +38,7 @@ function isTruncatedUpdate(error: unknown): boolean {
 /** One Durable Object per canvas. `scene` sockets carry JSON scene/save
  * events; `presence` sockets carry the Yjs awareness protocol. The Y.Doc is
  * deliberately in-memory: canvas content is persisted to D1 by the app. */
-export class EditorServer extends DurableObject<EditorEnv> {
+export class EditorServer extends DurableObject {
 	private doc: Y.Doc | null = null;
 	private awareness: awarenessProtocol.Awareness | null = null;
 	private clients = new Map<WebSocket, Client>();
@@ -151,7 +145,7 @@ export class EditorServer extends DurableObject<EditorEnv> {
 		const room = this.roomName || this.ctx.id.name || "";
 		if (!room) return;
 		try {
-			const rooms = this.env.Rooms.getByName(SINGLETON_ROOM_ID);
+			const rooms = exports.OccupancyServer.getByName(SINGLETON_ROOM_ID);
 			await rooms.fetch(
 				new Request("https://occupancy.local/", {
 					method: "POST",

@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 
-/** The Cloudflare resources this app binds in wrangler.jsonc. */
+/** The Cloudflare resources this app binds in cloudflare.config.ts. */
 export interface AppBindings {
 	/** D1 database holding users, canvases and canvas versions. */
 	DB: D1Database;
@@ -12,8 +12,8 @@ export interface AppBindings {
 
 /**
  * Bindings for the current Worker. `cloudflare:workers` exposes the same
- * object wrangler passes to `fetch`, so nothing has to be threaded through
- * request context.
+ * object the Workers runtime passes to `fetch`, so nothing has to be threaded
+ * through request context.
  */
 export function getEnv(): AppBindings {
 	return env as unknown as AppBindings;

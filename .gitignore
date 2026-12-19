@@ -4,6 +4,7 @@ dist
 dist-ssr
 *.local
 .env
+.cloudflare
 .nitro
 .tanstack
 .wrangler

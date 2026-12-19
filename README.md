@@ -14,17 +14,16 @@ The goal is simple: deploy it yourself, create as many boards as you need, and c
 
 ## Deploy to Cloudflare Workers
 
-The Cloudflare edition uses D1 for data, R2 for uploaded assets, and a single Worker for the app and realtime rooms. It’s built with Nitro and targets the `cloudflare_module` preset.
+The Cloudflare edition uses D1 for data, R2 for uploaded assets, and a single Worker for the app and realtime rooms, built with `@cloudflare/vite-plugin` and configured in `cloudflare.config.ts`.
 
-The repository’s `wrangler.jsonc` contains the Worker configuration. To deploy:
+To deploy:
 
 ```bash
 bun install
-bunx wrangler d1 create drawy
-# Copy the returned database\_id into wrangler.jsonc
-bunx wrangler r2 bucket create drawy-assets
+npx cf d1 create --name drawy
+# Copy the returned database id into cloudflare.config.ts and package.json
+npx cf r2 buckets create --name drawy-assets
 bun run db:migrate:remote
-bunx wrangler secret put SESSION\_SECRET
-bun run build
+npx wrangler secret put SESSION_SECRET --name drawy
 bun run deploy
 ```

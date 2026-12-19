@@ -12,7 +12,7 @@ export function getDb() {
 	const { DB } = getEnv();
 	if (!DB) {
 		throw new Error(
-			"D1 binding `DB` is missing; add d1_databases to wrangler.jsonc.",
+			"D1 binding `DB` is missing; add bindings.d1() to cloudflare.config.ts.",
 		);
 	}
 	return drizzle(DB, { schema });

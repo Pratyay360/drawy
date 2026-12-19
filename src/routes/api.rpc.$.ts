@@ -1,9 +1,6 @@
-import "#/polyfill";
-
+import { exports } from "cloudflare:workers";
 import { createFileRoute } from "@tanstack/react-router";
-import { getEnv } from "#/lib/cloudflare";
 import { getCurrentUser } from "#/lib/session";
-import type { ApiServer } from "#/party/api-server";
 
 async function handle({ request }: { request: Request }) {
 	// The Worker owns authentication (the session lives in request cookies);
@@ -14,10 +11,7 @@ async function handle({ request }: { request: Request }) {
 			? undefined
 			: await request.arrayBuffer();
 
-	const { Api } = getEnv() as ReturnType<typeof getEnv> & {
-		Api: DurableObjectNamespace<ApiServer>;
-	};
-	const result = await Api.getByName("api").handleRpc({
+	const result = await exports.ApiServer.getByName("api").handleRpc({
 		method: request.method,
 		url: request.url,
 		headers: [...request.headers.entries()],
