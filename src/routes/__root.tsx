@@ -16,6 +16,7 @@ import {
 import { AppThemeProvider } from "../components/app-theme-provider";
 import { GlobalDialogs } from "../components/global-dialogs";
 import { NotFoundPage } from "../components/not-found-page";
+import { WebMCPTools } from "../integrations/webmcp/webmcp-tools";
 import "../styles.css";
 
 const themeScript = `(function(){try{var n=localStorage.getItem("drawy-theme");var names=["butter","neutral","matcha","stone","y2k","gothic"];if(!n||names.indexOf(n)<0){n="butter";}var darkOnly={gothic:1};var p=localStorage.getItem("drawy-theme-mode")||"system";var m;if(darkOnly[n]){m="dark";}else if(p==="light"||p==="dark"){m=p;}else{m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}var r=document.documentElement;r.classList.toggle("dark",m==="dark");r.dataset.theme=m;r.dataset.appTheme=n;r.style.colorScheme=m;}catch(e){}})();`;
@@ -142,6 +143,7 @@ gtag('js', new Date());`,
 				<AppThemeProvider>
 					{children}
 					<GlobalDialogs />
+					<WebMCPTools />
 				</AppThemeProvider>
 				<Devtools />
 				<Scripts />

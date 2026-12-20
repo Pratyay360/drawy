@@ -113,23 +113,38 @@ function toCanvasData(row: {
 	};
 }
 
-export async function listCanvases(): Promise<Canvas[]> {
-	return client.canvases.list();
+export interface RequestOptions {
+	signal?: AbortSignal;
 }
 
-export async function createCanvas(title: string): Promise<Canvas> {
-	const canvas = await client.canvases.create({ title });
+export async function listCanvases(
+	options?: RequestOptions,
+): Promise<Canvas[]> {
+	return client.canvases.list({}, options);
+}
+
+export async function createCanvas(
+	title: string,
+	options?: RequestOptions,
+): Promise<Canvas> {
+	const canvas = await client.canvases.create({ title }, options);
 	publishLocalCanvasSync({ kind: "created", canvasId: canvas.id });
 	return canvas;
 }
 
-export async function deleteCanvas(id: string): Promise<void> {
-	await client.canvases.remove({ id });
+export async function deleteCanvas(
+	id: string,
+	options?: RequestOptions,
+): Promise<void> {
+	await client.canvases.remove({ id }, options);
 	publishLocalCanvasSync({ kind: "deleted", canvasId: id });
 }
 
-export async function loadCanvas(id: string): Promise<CanvasData | null> {
-	const canvas = await client.canvases.get({ id });
+export async function loadCanvas(
+	id: string,
+	options?: RequestOptions,
+): Promise<CanvasData | null> {
+	const canvas = await client.canvases.get({ id }, options);
 	if (!canvas) return null;
 	return toCanvasData(canvas);
 }
@@ -144,15 +159,17 @@ export async function loadPublicCanvas(id: string): Promise<CanvasData | null> {
 export async function setCanvasPublic(
 	id: string,
 	isPublic: boolean,
+	options?: RequestOptions,
 ): Promise<void> {
-	await client.canvases.setPublic({ id, isPublic });
+	await client.canvases.setPublic({ id, isPublic }, options);
 	publishLocalCanvasSync({ kind: "shared", canvasId: id });
 }
 
 export async function listCanvasVersions(
 	canvasId: string,
+	options?: RequestOptions,
 ): Promise<CanvasVersion[]> {
-	return client.canvases.versions.list({ canvasId });
+	return client.canvases.versions.list({ canvasId }, options);
 }
 
 export async function getCanvasVersion(
@@ -175,8 +192,9 @@ export async function getCanvasVersion(
 export async function restoreCanvasVersion(
 	canvasId: string,
 	versionId: string,
+	options?: RequestOptions,
 ): Promise<void> {
-	await client.canvases.versions.restore({ canvasId, versionId });
+	await client.canvases.versions.restore({ canvasId, versionId }, options);
 	publishLocalCanvasSync({
 		kind: "restored",
 		canvasId,
@@ -206,8 +224,9 @@ export async function saveCanvas(
 export async function updateCanvasTitle(
 	id: string,
 	title: string,
+	options?: RequestOptions,
 ): Promise<void> {
-	await client.canvases.rename({ id, title });
+	await client.canvases.rename({ id, title }, options);
 	publishLocalCanvasSync({
 		kind: "renamed",
 		canvasId: id,
@@ -219,21 +238,25 @@ export async function updateCanvasTitle(
 export async function shareCanvas(
 	id: string,
 	targetUsername: string,
+	options?: RequestOptions,
 ): Promise<void> {
-	await client.canvases.share({ id, targetUsername });
+	await client.canvases.share({ id, targetUsername }, options);
 	publishLocalCanvasSync({ kind: "shared", canvasId: id });
 }
 
 export async function unshareCanvas(
 	id: string,
 	targetUsername: string,
+	options?: RequestOptions,
 ): Promise<void> {
-	await client.canvases.unshare({ id, targetUsername });
+	await client.canvases.unshare({ id, targetUsername }, options);
 	publishLocalCanvasSync({ kind: "shared", canvasId: id });
 }
 
-export async function listAvailableUsers(): Promise<string[]> {
-	return client.canvases.listUsers();
+export async function listAvailableUsers(
+	options?: RequestOptions,
+): Promise<string[]> {
+	return client.canvases.listUsers(undefined, options);
 }
 
 export async function uploadCanvasAsset(

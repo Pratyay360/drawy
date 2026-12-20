@@ -7,10 +7,6 @@ import { StrictMode, startTransition } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { AppEventsPanel } from "./integrations/devtools/app-events-panel";
 import queryDevtoolsPanel from "./integrations/tanstack-query/devtools";
-import { registerWebMCPTools } from "./integrations/webmcp";
-
-// Expose app capabilities to browser AI agents once at startup.
-registerWebMCPTools();
 
 startTransition(() => {
 	hydrateRoot(
