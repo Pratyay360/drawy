@@ -3,16 +3,15 @@ import { createMcpHandler } from 'mcp-handler'
 import { z } from 'zod'
 import { createRouterClient } from '@orpc/server'
 import { eq } from 'drizzle-orm'
-import { env } from 'cloudflare:workers'
 
 import router from '#/orpc/router'
 import { getDb } from '#/lib/db'
-import { appUsers, canvases } from '#/lib/db/schema'
-import type { CurrentUser } from '#/lib/session'
+import { canvases } from '#/lib/db/schema'
 import {
-	getSessionCookieName,
-	verifySessionToken,
-} from '#/lib/session-crypto'
+	authenticateMcpRequest,
+	unauthorizedMcpResponse,
+} from '#/lib/mcp-oauth.server'
+import type { CurrentUser } from '#/lib/session'
 import {
 	canReadCanvas,
 	canWriteCanvas,
@@ -46,38 +45,6 @@ function err(message: string, code = 'ERROR'): ToolResult {
 	}
 }
 
-function parseCookieValue(cookieHeader: string | null, name: string): string | null {
-	if (!cookieHeader) return null
-	for (const part of cookieHeader.split(';')) {
-		const [rawName, ...rest] = part.trim().split('=')
-		if (rawName !== name) continue
-		const value = rest.join('=')
-		try {
-			return decodeURIComponent(value)
-		} catch {
-			return value
-		}
-	}
-	return null
-}
-
-async function getUserFromRequest(req: Request): Promise<CurrentUser | null> {
-	const secret = (env as unknown as { SESSION_SECRET?: string }).SESSION_SECRET
-	if (!secret) return null
-	const raw = parseCookieValue(req.headers.get('cookie'), getSessionCookieName())
-	if (!raw) return null
-	const session = await verifySessionToken(raw, secret)
-	const username = session?.username
-	if (typeof username !== 'string' || !username) return null
-
-	const [user] = await getDb()
-		.select({ username: appUsers.username })
-		.from(appUsers)
-		.where(eq(appUsers.username, username))
-		.limit(1)
-	return user ? { username: user.username } : null
-}
-
 function getApi(req: Request, user: CurrentUser | undefined) {
 	return createRouterClient(router, {
 		context: () => ({
@@ -88,11 +55,11 @@ function getApi(req: Request, user: CurrentUser | undefined) {
 }
 
 async function requireUser(req: Request): Promise<CurrentUser | { error: ToolResult }> {
-	const user = await getUserFromRequest(req)
+	const user = await authenticateMcpRequest(req)
 	if (!user) {
 		return {
 			error: err(
-				'Not authenticated. Sign in to Drawy in a browser (so the session cookie is present) or provide a valid drawy-session cookie with this MCP request.',
+				'Not authenticated. Authorize this MCP client through OAuth (or provide a valid OAuth access token or drawy-session cookie with this MCP request).',
 				'UNAUTHORIZED',
 			),
 		}
@@ -982,11 +949,21 @@ export const mcpHandler = createMcpHandler((server) => {
 	)
 })
 
+export async function handleMcpRequest(request: Request): Promise<Response> {
+	const user = await authenticateMcpRequest(request)
+	if (!user) {
+		return unauthorizedMcpResponse(request, {
+			invalidToken: request.headers.get('authorization') !== null,
+		})
+	}
+	return mcpHandler(request)
+}
+
 export const Route = createFileRoute('/api/mcp')({
 	server: {
 		handlers: {
-			GET: async ({ request }) => mcpHandler(request),
-			POST: async ({ request }) => mcpHandler(request),
+			GET: async ({ request }) => handleMcpRequest(request),
+			POST: async ({ request }) => handleMcpRequest(request),
 		},
 	},
 })

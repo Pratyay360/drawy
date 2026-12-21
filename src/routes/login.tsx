@@ -23,7 +23,30 @@ import { normalizeUsername, usernameError } from "#/lib/username";
 
 type Mode = "signin" | "signup";
 
+function getSafeNextPath(value: unknown): string | undefined {
+	if (typeof value !== "string") return undefined;
+	if (value.length === 0 || value.length > 4096) return undefined;
+	if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+		return undefined;
+	}
+	for (let index = 0; index < value.length; index++) {
+		const code = value.charCodeAt(index);
+		if (code < 0x20 || code === 0x7f) return undefined;
+	}
+	try {
+		const url = new URL(value, "https://drawy.invalid");
+		if (url.origin !== "https://drawy.invalid") return undefined;
+		if (url.pathname === "/login") return undefined;
+		return `${url.pathname}${url.search}${url.hash}`;
+	} catch {
+		return undefined;
+	}
+}
+
 export const Route = createFileRoute("/login")({
+	validateSearch: (search: Record<string, unknown>): { next?: string } => ({
+		next: getSafeNextPath(search.next),
+	}),
 	head: () => ({
 		meta: socialMeta({
 			title: "Sign in — Drawy",
@@ -33,9 +56,12 @@ export const Route = createFileRoute("/login")({
 		}),
 		links: [canonicalLink("/login")],
 	}),
-	beforeLoad: async () => {
+	beforeLoad: async ({ search }) => {
 		const user = await getCurrentUser();
-		if (user) throw redirect({ to: "/" });
+		if (user) {
+			if (search.next) throw redirect({ href: search.next });
+			throw redirect({ to: "/" });
+		}
 	},
 	component: LoginPage,
 });
@@ -43,6 +69,7 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
 	const router = useRouter();
 	const navigate = useNavigate();
+	const { next } = Route.useSearch();
 
 	const [mode, setMode] = useState<Mode>("signin");
 	const [username, setUsername] = useState("");
@@ -84,7 +111,11 @@ function LoginPage() {
 			}
 
 			await router.invalidate();
-			await navigate({ to: "/" });
+			if (next) {
+				window.location.assign(next);
+			} else {
+				await navigate({ to: "/" });
+			}
 		} catch (cause) {
 			setError(
 				cause instanceof Error

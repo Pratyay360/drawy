@@ -15,6 +15,7 @@ import type { CurrentUser } from "./session";
 import {
 	getSessionCookieName,
 	hashSessionPassword,
+	parseSessionCookie,
 	signSessionToken,
 	verifySessionPassword,
 	verifySessionToken,
@@ -70,8 +71,9 @@ function validateCredentials(username: string): void {
 	}
 }
 
-async function loadCurrentUser(): Promise<CurrentUser | null> {
-	const raw = getCookie(getSessionCookieName());
+async function loadUserFromSessionToken(
+	raw: string | null | undefined,
+): Promise<CurrentUser | null> {
 	if (!raw) {
 		Sentry.setUser(null);
 		return null;
@@ -106,6 +108,17 @@ async function loadCurrentUser(): Promise<CurrentUser | null> {
 		Sentry.setUser(null);
 		return null;
 	}
+}
+
+async function loadCurrentUser(): Promise<CurrentUser | null> {
+	return loadUserFromSessionToken(getCookie(getSessionCookieName()));
+}
+
+/** Resolve a Drawy user from a raw `Cookie` header (MCP/API requests). */
+export async function getUserFromCookieHeader(
+	cookieHeader: string | null,
+): Promise<CurrentUser | null> {
+	return loadUserFromSessionToken(parseSessionCookie(cookieHeader));
 }
 
 export async function resolveCurrentUserServer(): Promise<CurrentUser | null> {

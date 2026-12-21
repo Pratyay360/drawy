@@ -57,3 +57,45 @@ export const canvasVersions = sqliteTable("canvas_versions", {
 });
 
 export type Canvas = typeof canvases.$inferSelect;
+
+export const oauthClients = sqliteTable("oauth_clients", {
+	id: text("id").primaryKey(),
+	name: text("name").notNull(),
+	redirectUris: text("redirect_uris", { mode: "json" })
+		.$type<string[]>()
+		.notNull(),
+	createdAt: integer("created_at", { mode: "timestamp_ms" })
+		.notNull()
+		.$defaultFn(() => new Date()),
+});
+
+export const oauthAuthorizationCodes = sqliteTable(
+	"oauth_authorization_codes",
+	{
+		codeHash: text("code_hash").primaryKey(),
+		clientId: text("client_id").notNull(),
+		username: text("username").notNull(),
+		redirectUri: text("redirect_uri").notNull(),
+		codeChallenge: text("code_challenge").notNull(),
+		scope: text("scope").notNull(),
+		resource: text("resource").notNull(),
+		expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+		createdAt: integer("created_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date()),
+	},
+);
+
+export const oauthTokens = sqliteTable("oauth_tokens", {
+	tokenHash: text("token_hash").primaryKey(),
+	kind: text("kind").$type<"access" | "refresh">().notNull(),
+	clientId: text("client_id").notNull(),
+	username: text("username").notNull(),
+	scope: text("scope").notNull(),
+	resource: text("resource").notNull(),
+	expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+	revokedAt: integer("revoked_at", { mode: "timestamp_ms" }),
+	createdAt: integer("created_at", { mode: "timestamp_ms" })
+		.notNull()
+		.$defaultFn(() => new Date()),
+});
