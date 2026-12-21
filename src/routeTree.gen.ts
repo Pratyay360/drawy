@@ -16,11 +16,13 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as ApiSplatRouteImport } from './routes/api.$'
+import { Route as ApiMcpRouteImport } from './routes/api.mcp'
 import { Route as AssetsSplatRouteImport } from './routes/assets.$'
 import { Route as ViewIdRouteImport } from './routes/view.$id'
 import { Route as AuthenticatedCanvasIdRouteImport } from './routes/_authenticated/canvas/$id'
@@ -60,6 +62,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -83,6 +90,11 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
 const ApiSplatRoute = ApiSplatRouteImport.update({
   id: '/api/$',
   path: '/api/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssetsSplatRoute = AssetsSplatRouteImport.update({
@@ -114,10 +126,12 @@ export interface FileRoutesByFullPath {
   '/cookies': typeof CookiesRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/terms': typeof TermsRoute
   '/api/$': typeof ApiSplatRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/assets/$': typeof AssetsSplatRoute
   '/view/$id': typeof ViewIdRoute
   '/canvas/$id': typeof AuthenticatedCanvasIdRoute
@@ -130,10 +144,12 @@ export interface FileRoutesByTo {
   '/cookies': typeof CookiesRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/terms': typeof TermsRoute
   '/api/$': typeof ApiSplatRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/assets/$': typeof AssetsSplatRoute
   '/view/$id': typeof ViewIdRoute
   '/': typeof AuthenticatedIndexRoute
@@ -149,10 +165,12 @@ export interface FileRoutesById {
   '/cookies': typeof CookiesRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/terms': typeof TermsRoute
   '/api/$': typeof ApiSplatRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/assets/$': typeof AssetsSplatRoute
   '/view/$id': typeof ViewIdRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
@@ -169,10 +187,12 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/help'
     | '/login'
+    | '/mcp'
     | '/privacy'
     | '/robots.txt'
     | '/terms'
     | '/api/$'
+    | '/api/mcp'
     | '/assets/$'
     | '/view/$id'
     | '/canvas/$id'
@@ -185,10 +205,12 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/help'
     | '/login'
+    | '/mcp'
     | '/privacy'
     | '/robots.txt'
     | '/terms'
     | '/api/$'
+    | '/api/mcp'
     | '/assets/$'
     | '/view/$id'
     | '/'
@@ -203,10 +225,12 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/help'
     | '/login'
+    | '/mcp'
     | '/privacy'
     | '/robots.txt'
     | '/terms'
     | '/api/$'
+    | '/api/mcp'
     | '/assets/$'
     | '/view/$id'
     | '/_authenticated/'
@@ -222,10 +246,12 @@ export interface RootRouteChildren {
   CookiesRoute: typeof CookiesRoute
   HelpRoute: typeof HelpRoute
   LoginRoute: typeof LoginRoute
+  McpRoute: typeof McpRoute
   PrivacyRoute: typeof PrivacyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   TermsRoute: typeof TermsRoute
   ApiSplatRoute: typeof ApiSplatRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   AssetsSplatRoute: typeof AssetsSplatRoute
   ViewIdRoute: typeof ViewIdRoute
   ApiRpcSplatRoute: typeof ApiRpcSplatRoute
@@ -282,6 +308,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -315,6 +348,13 @@ declare module '@tanstack/react-router' {
       path: '/api/$'
       fullPath: '/api/$'
       preLoaderRoute: typeof ApiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assets/$': {
@@ -370,10 +410,12 @@ const rootRouteChildren: RootRouteChildren = {
   CookiesRoute: CookiesRoute,
   HelpRoute: HelpRoute,
   LoginRoute: LoginRoute,
+  McpRoute: McpRoute,
   PrivacyRoute: PrivacyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   TermsRoute: TermsRoute,
   ApiSplatRoute: ApiSplatRoute,
+  ApiMcpRoute: ApiMcpRoute,
   AssetsSplatRoute: AssetsSplatRoute,
   ViewIdRoute: ViewIdRoute,
   ApiRpcSplatRoute: ApiRpcSplatRoute,
@@ -381,13 +423,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
