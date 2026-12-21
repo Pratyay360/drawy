@@ -12,14 +12,16 @@ import {
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { FileText, Library, PenTool, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect } from "react";
 import { useSidebarStore } from "#/stores/sidebar";
 import {
+	canvasesQueryOptions,
+	canvasKeys,
 	createCanvas,
 	deleteCanvas,
-	listCanvases,
 	subscribeCanvasListUpdates,
 } from "../../services/canvases";
 import { requestLibraryBrowse } from "../../services/libraries";
@@ -58,113 +60,70 @@ function SidebarNewCanvasButton({
 	);
 }
 
-function withTimeout<T>(
-	promise: Promise<T>,
-	ms: number,
-	label: string,
-): Promise<T> {
-	let timer: ReturnType<typeof setTimeout>;
-	const timeout = new Promise<never>((_, reject) => {
-		timer = setTimeout(
-			() => reject(new Error(`${label} timed out after ${ms}ms`)),
-			ms,
-		);
-	});
-	return Promise.race([promise, timeout]).finally(() =>
-		clearTimeout(timer),
-	) as Promise<T>;
-}
-
 export function Sidebar() {
 	const isCollapsed = useSidebarStore((s) => s.isCollapsed);
 	const setIsCollapsed = useSidebarStore((s) => s.setIsCollapsed);
-	const canvases = useSidebarStore((s) => s.canvases);
-	const setCanvases = useSidebarStore((s) => s.setCanvases);
-	const isLoadingCanvases = useSidebarStore((s) => s.isLoadingCanvases);
-	const setIsLoadingCanvases = useSidebarStore((s) => s.setIsLoadingCanvases);
-	const canvasesError = useSidebarStore((s) => s.canvasesError);
-	const setCanvasesError = useSidebarStore((s) => s.setCanvasesError);
-	const isCreating = useSidebarStore((s) => s.isCreating);
-	const setIsCreating = useSidebarStore((s) => s.setIsCreating);
-	const deletingId = useSidebarStore((s) => s.deletingId);
-	const setDeletingId = useSidebarStore((s) => s.setDeletingId);
 	const { id: currentCanvasId } = useParams({ strict: false });
 	const navigate = useNavigate();
-	const loadSeqRef = useRef(0);
+	const queryClient = useQueryClient();
 
-	const loadCanvases = useCallback(async () => {
-		const seq = ++loadSeqRef.current;
-		// Keep stale data visible while reloading; only show spinner if we have no data yet
-		const hasStale = useSidebarStore.getState().canvases.length > 0;
-		if (!hasStale) setIsLoadingCanvases(true);
-		setCanvasesError(null);
-		try {
-			const result = await withTimeout(
-				listCanvases(),
-				12000,
-				"Loading canvases",
-			);
-			if (seq !== loadSeqRef.current) return;
-			setCanvases(result);
-			setCanvasesError(null);
-		} catch (error) {
-			if (seq !== loadSeqRef.current) return;
-			console.error("Failed to load canvases:", error);
-			setCanvasesError(
-				error instanceof Error ? error.message : "Failed to load canvases",
-			);
-		} finally {
-			if (seq === loadSeqRef.current) setIsLoadingCanvases(false);
-		}
-	}, [setCanvases, setIsLoadingCanvases, setCanvasesError]);
+	const {
+		data: canvases = [],
+		isPending,
+		isFetching,
+		error: canvasesError,
+		refetch: loadCanvases,
+	} = useQuery(canvasesQueryOptions());
 
-	useEffect(() => {
-		void loadCanvases();
-		return subscribeCanvasListUpdates({
-			getCanvases: () => useSidebarStore.getState().canvases,
-			setCanvases,
-			onRefresh: () => void loadCanvases(),
-		});
-	}, [loadCanvases, setCanvases]);
+	const invalidateCanvases = useCallback(() => {
+		void queryClient.invalidateQueries({ queryKey: canvasKeys.list() });
+	}, [queryClient]);
 
-	async function handleCreateCanvas() {
-		setIsCreating(true);
-		try {
-			const now = new Date();
-			const title = now.toLocaleDateString(undefined, {
-				month: "short",
-				day: "numeric",
-				hour: "2-digit",
-				minute: "2-digit",
-			});
-			const newCanvas = await withTimeout(
-				createCanvas(title),
-				12000,
-				"Create canvas",
-			);
+	const createMutation = useMutation({
+		mutationFn: (title: string) => createCanvas(title),
+		onSuccess: (newCanvas) => {
+			invalidateCanvases();
 			void navigate({ to: "/canvas/$id", params: { id: newCanvas.id } });
-		} catch (error) {
-			console.error("Failed to create canvas:", error);
-		} finally {
-			setIsCreating(false);
-		}
-	}
-
-	async function handleDeleteCanvas(canvasId: string, event: React.MouseEvent) {
-		event.preventDefault();
-		event.stopPropagation();
-
-		setDeletingId(canvasId);
-		try {
-			await withTimeout(deleteCanvas(canvasId), 12000, "Delete canvas");
+		},
+		onError: (error) => console.error("Failed to create canvas:", error),
+	});
+	const deleteMutation = useMutation({
+		mutationFn: (canvasId: string) => deleteCanvas(canvasId),
+		onSuccess: (_data, canvasId) => {
+			invalidateCanvases();
 			if (canvasId === currentCanvasId) {
 				void navigate({ to: "/" });
 			}
-		} catch (error) {
-			console.error("Failed to delete canvas:", error);
-		} finally {
-			setDeletingId(null);
-		}
+		},
+		onError: (error) => console.error("Failed to delete canvas:", error),
+	});
+	const isCreating = createMutation.isPending;
+	const deletingId = deleteMutation.isPending ? deleteMutation.variables : null;
+	const canvasesErrorMessage = canvasesError
+		? canvasesError instanceof Error
+			? canvasesError.message
+			: "Failed to load canvases"
+		: null;
+
+	useEffect(() => {
+		return subscribeCanvasListUpdates(invalidateCanvases);
+	}, [invalidateCanvases]);
+
+	function handleCreateCanvas() {
+		const now = new Date();
+		const title = now.toLocaleDateString(undefined, {
+			month: "short",
+			day: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
+		});
+		createMutation.mutate(title);
+	}
+
+	function handleDeleteCanvas(canvasId: string, event: React.MouseEvent) {
+		event.preventDefault();
+		event.stopPropagation();
+		deleteMutation.mutate(canvasId);
 	}
 
 	const grouped = groupCanvasesByDate(canvases);
@@ -211,7 +170,7 @@ export function Sidebar() {
 			}
 			footer={<SidebarFooter />}
 		>
-			{isLoadingCanvases && canvases.length === 0 ? (
+			{isPending && canvases.length === 0 ? (
 				<SideNavSection title="Loading" isHeaderHidden>
 					<VStack gap={2} hAlign="center" padding={3}>
 						<Spinner size="sm" />
@@ -219,17 +178,17 @@ export function Sidebar() {
 						<Text type="supporting">Slow network — hang tight</Text>
 					</VStack>
 				</SideNavSection>
-			) : canvasesError ? (
+			) : canvasesErrorMessage ? (
 				<SideNavSection title="Error" isHeaderHidden>
 					<VStack gap={2} hAlign="center" padding={3}>
 						<Text type="supporting" maxLines={3}>
-							{canvasesError}
+							{canvasesErrorMessage}
 						</Text>
 						<Button
 							label="Retry"
 							variant="ghost"
 							size="sm"
-							onClick={loadCanvases}
+							onClick={() => void loadCanvases()}
 						/>
 						{canvases.length > 0 && (
 							<Text type="supporting">Showing cached drawings</Text>
@@ -311,7 +270,7 @@ export function Sidebar() {
 							</VStack>
 						</SideNavSection>
 					)}
-					{isLoadingCanvases && canvases.length > 0 && (
+					{isFetching && canvases.length > 0 && (
 						<VStack gap={1} hAlign="center" padding={2}>
 							<Spinner size="sm" />
 							<Text type="supporting">Refreshing…</Text>

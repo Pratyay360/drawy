@@ -253,13 +253,7 @@ const listCanvasesTool = defineTool({
 			},
 			...PAGINATION_OUTPUT_PROPERTIES,
 		},
-		required: [
-			"canvases",
-			"page",
-			"page_size",
-			"total_count",
-			"total_pages",
-		],
+		required: ["canvases", "page", "page_size", "total_count", "total_pages"],
 		additionalProperties: false,
 	}),
 	async execute({ page = 1, page_size = CANVAS_PAGE_SIZE }, { signal }) {
@@ -491,13 +485,7 @@ const listCanvasVersionsTool = defineTool({
 			},
 			...PAGINATION_OUTPUT_PROPERTIES,
 		},
-		required: [
-			"versions",
-			"page",
-			"page_size",
-			"total_count",
-			"total_pages",
-		],
+		required: ["versions", "page", "page_size", "total_count", "total_pages"],
 		additionalProperties: false,
 	}),
 	async execute({ id, page = 1, page_size = CANVAS_PAGE_SIZE }, { signal }) {

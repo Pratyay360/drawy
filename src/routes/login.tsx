@@ -26,7 +26,11 @@ type Mode = "signin" | "signup";
 function getSafeNextPath(value: unknown): string | undefined {
 	if (typeof value !== "string") return undefined;
 	if (value.length === 0 || value.length > 4096) return undefined;
-	if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+	if (
+		!value.startsWith("/") ||
+		value.startsWith("//") ||
+		value.startsWith("/\\")
+	) {
 		return undefined;
 	}
 	for (let index = 0; index < value.length; index++) {

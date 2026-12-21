@@ -37,7 +37,8 @@ function isTruncatedUpdate(error: unknown): boolean {
 
 /** One Durable Object per canvas. `scene` sockets carry JSON scene/save
  * events; `presence` sockets carry the Yjs awareness protocol. The Y.Doc is
- * deliberately in-memory: canvas content is persisted to D1 by the app. */
+ * deliberately in-memory: canvas content is persisted to D1 by the app.
+ * Ephemeral chat has its own Durable Object (ChatServer). */
 export class EditorServer extends DurableObject {
 	private doc: Y.Doc | null = null;
 	private awareness: awarenessProtocol.Awareness | null = null;
@@ -51,8 +52,8 @@ export class EditorServer extends DurableObject {
 		}
 
 		const url = new URL(request.url);
-		const tag: RoomTag =
-			url.searchParams.get("kind") === "presence" ? "presence" : "scene";
+		const kind = url.searchParams.get("kind");
+		const tag: RoomTag = kind === "presence" ? "presence" : "scene";
 		this.roomName = url.searchParams.get("room") ?? "";
 		const pair = new WebSocketPair();
 		const [client, server] = [pair[0], pair[1]];

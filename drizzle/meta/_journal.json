@@ -1,20 +1,20 @@
 {
-  "version": "7",
-  "dialect": "sqlite",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "6",
-      "when": 1795681323033,
-      "tag": "0000_misty_chronomancer",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1797850408523,
-      "tag": "0001_brief_gateway",
-      "breakpoints": true
-    }
-  ]
+	"version": "7",
+	"dialect": "sqlite",
+	"entries": [
+		{
+			"idx": 0,
+			"version": "6",
+			"when": 1795681323033,
+			"tag": "0000_misty_chronomancer",
+			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "6",
+			"when": 1797850408523,
+			"tag": "0001_brief_gateway",
+			"breakpoints": true
+		}
+	]
 }

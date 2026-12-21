@@ -6,12 +6,13 @@ import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { History, RotateCcw } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useUIStore } from "#/stores/ui";
 import {
-	type CanvasVersion,
-	listCanvasVersions,
+	canvasKeys,
+	canvasVersionsQueryOptions,
 	restoreCanvasVersion,
 } from "../services/canvases";
 
@@ -30,51 +31,61 @@ export function VersionHistoryModal() {
 	const isOpen = useUIStore((s) => s.versionModal.isOpen);
 	const canvasId = useUIStore((s) => s.versionModal.canvasId);
 	const closeVersionHistory = useUIStore((s) => s.closeVersionHistory);
+	const queryClient = useQueryClient();
 
-	const [versions, setVersions] = useState<CanvasVersion[]>([]);
-	const [isLoading, setIsLoading] = useState(false);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
-	const [restoringId, setRestoringId] = useState<string | null>(null);
 
-	const loadVersions = useCallback(async () => {
-		if (!canvasId) return;
-		setIsLoading(true);
-		setErrorMsg(null);
-		try {
-			setVersions(await listCanvasVersions(canvasId));
-		} catch (error) {
-			console.error("Failed to load version history:", error);
-			setErrorMsg(
-				error instanceof Error
-					? error.message
-					: "Failed to load version history.",
-			);
-		} finally {
-			setIsLoading(false);
-		}
-	}, [canvasId]);
+	const {
+		data: versions = [],
+		isPending: isLoading,
+		error: versionsError,
+	} = useQuery({
+		...canvasVersionsQueryOptions(canvasId ?? ""),
+		enabled: isOpen && !!canvasId,
+	});
 
-	useEffect(() => {
-		if (isOpen) void loadVersions();
-	}, [isOpen, loadVersions]);
-
-	if (!canvasId) return null;
-
-	async function handleRestore(versionId: string) {
-		if (!canvasId) return;
-		setRestoringId(versionId);
-		setErrorMsg(null);
-		try {
-			await restoreCanvasVersion(canvasId, versionId);
+	const restoreMutation = useMutation({
+		mutationFn: (versionId: string) =>
+			restoreCanvasVersion(canvasId ?? "", versionId),
+		onSuccess: () => {
+			if (canvasId) {
+				void queryClient.invalidateQueries({
+					queryKey: canvasKeys.detail(canvasId),
+				});
+				void queryClient.invalidateQueries({
+					queryKey: canvasKeys.versions(canvasId),
+				});
+			}
+			void queryClient.invalidateQueries({ queryKey: canvasKeys.list() });
 			closeVersionHistory();
-		} catch (error) {
+		},
+		onError: (error) => {
 			console.error("Failed to restore version:", error);
 			setErrorMsg(
 				error instanceof Error ? error.message : "Failed to restore version.",
 			);
-		} finally {
-			setRestoringId(null);
-		}
+		},
+	});
+
+	useEffect(() => {
+		if (isOpen) setErrorMsg(null);
+	}, [isOpen]);
+
+	if (!canvasId) return null;
+
+	const restoringId = restoreMutation.isPending
+		? restoreMutation.variables
+		: null;
+	const loadError = versionsError
+		? versionsError instanceof Error
+			? versionsError.message
+			: "Failed to load version history."
+		: null;
+	const shownError = errorMsg ?? loadError;
+
+	function handleRestore(versionId: string) {
+		setErrorMsg(null);
+		restoreMutation.mutate(versionId);
 	}
 
 	return (
@@ -137,13 +148,13 @@ export function VersionHistoryModal() {
 								</VStack>
 							) : (
 								<Text type="supporting">
-									{errorMsg ??
+									{shownError ??
 										"No versions yet — keep editing and snapshots will appear here."}
 								</Text>
 							)}
-							{errorMsg && versions.length > 0 && (
+							{shownError && versions.length > 0 && (
 								<Text type="supporting" role="alert">
-									{errorMsg}
+									{shownError}
 								</Text>
 							)}
 						</VStack>

@@ -11,16 +11,18 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Globe, PenTool, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { NOINDEX_META } from "#/lib/site";
 import { Sidebar } from "../../components/sidebar";
 import {
 	type Canvas,
+	canvasesQueryOptions,
+	canvasKeys,
 	createCanvas,
 	deleteCanvas,
-	listCanvases,
 	subscribeCanvasListUpdates,
 } from "../../services/canvases";
 
@@ -52,104 +54,75 @@ function formatUpdatedAt(iso: string): string {
 	});
 }
 
-function withTimeout<T>(
-	promise: Promise<T>,
-	ms: number,
-	label: string,
-): Promise<T> {
-	let timer: ReturnType<typeof setTimeout>;
-	const timeout = new Promise<never>((_, reject) => {
-		timer = setTimeout(
-			() => reject(new Error(`${label} timed out after ${ms}ms`)),
-			ms,
-		);
-	});
-	return Promise.race([promise, timeout]).finally(() =>
-		clearTimeout(timer),
-	) as Promise<T>;
-}
-
 function Home() {
 	const navigate = useNavigate();
-	const [canvases, setCanvases] = useState<Canvas[]>([]);
-	const [isLoading, setIsLoading] = useState(true);
-	const [loadError, setLoadError] = useState<string | null>(null);
-	const [isCreating, setIsCreating] = useState(false);
-	const [deletingId, setDeletingId] = useState<string | null>(null);
+	const queryClient = useQueryClient();
 	const [pendingDelete, setPendingDelete] = useState<Canvas | null>(null);
 	const [actionError, setActionError] = useState<string | null>(null);
-	const canvasesRef = useRef(canvases);
-	canvasesRef.current = canvases;
 
-	const loadCanvases = useCallback(async () => {
-		const hasStale = canvasesRef.current.length > 0;
-		if (!hasStale) setIsLoading(true);
-		setLoadError(null);
-		try {
-			const result = await withTimeout(
-				listCanvases(),
-				12000,
-				"Loading canvases",
-			);
-			setCanvases(result);
-			setLoadError(null);
-		} catch (error) {
-			console.error("Failed to load canvases:", error);
-			setLoadError(
-				error instanceof Error
-					? error.message
-					: "Failed to load canvases — slow network, please retry",
-			);
-		} finally {
-			setIsLoading(false);
-		}
-	}, []);
+	const {
+		data: canvases = [],
+		isPending,
+		isFetching: isLoading,
+		error: canvasesError,
+		refetch: loadCanvases,
+	} = useQuery(canvasesQueryOptions());
 
-	useEffect(() => {
-		void loadCanvases();
-		return subscribeCanvasListUpdates({
-			getCanvases: () => canvasesRef.current,
-			setCanvases,
-			onRefresh: () => void loadCanvases(),
-		});
-	}, [loadCanvases]);
+	const loadError = canvasesError
+		? canvasesError instanceof Error
+			? canvasesError.message
+			: "Failed to load canvases — slow network, please retry"
+		: null;
 
-	async function handleCreate() {
-		setIsCreating(true);
-		try {
-			const now = new Date();
-			const title = now.toLocaleDateString(undefined, {
-				month: "short",
-				day: "numeric",
-				hour: "2-digit",
-				minute: "2-digit",
-			});
-			const canvas = await withTimeout(
-				createCanvas(title),
-				12000,
-				"Create canvas",
-			);
+	const invalidateCanvases = useCallback(() => {
+		void queryClient.invalidateQueries({ queryKey: canvasKeys.list() });
+	}, [queryClient]);
+
+	const createMutation = useMutation({
+		mutationFn: (title: string) => createCanvas(title),
+		onSuccess: (canvas) => {
+			invalidateCanvases();
 			void navigate({ to: "/canvas/$id", params: { id: canvas.id } });
-		} catch (error) {
+		},
+		onError: (error) => {
 			console.error("Failed to create canvas:", error);
 			setActionError("Couldn't create a new canvas. Please try again.");
-		} finally {
-			setIsCreating(false);
-		}
-	}
+		},
+	});
 
-	async function handleDelete(canvasId: string) {
-		setDeletingId(canvasId);
-		setActionError(null);
-		try {
-			await withTimeout(deleteCanvas(canvasId), 12000, "Delete canvas");
+	const deleteMutation = useMutation({
+		mutationFn: (canvasId: string) => deleteCanvas(canvasId),
+		onSuccess: () => {
+			invalidateCanvases();
 			setPendingDelete(null);
-		} catch (error) {
+		},
+		onError: (error) => {
 			console.error("Failed to delete canvas:", error);
 			setActionError("Couldn't delete that drawing. Please try again.");
-		} finally {
-			setDeletingId(null);
-		}
+		},
+	});
+
+	const isCreating = createMutation.isPending;
+	const deletingId = deleteMutation.isPending ? deleteMutation.variables : null;
+
+	useEffect(() => {
+		return subscribeCanvasListUpdates(invalidateCanvases);
+	}, [invalidateCanvases]);
+
+	function handleCreate() {
+		const now = new Date();
+		const title = now.toLocaleDateString(undefined, {
+			month: "short",
+			day: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
+		});
+		createMutation.mutate(title);
+	}
+
+	function handleDelete(canvasId: string) {
+		setActionError(null);
+		deleteMutation.mutate(canvasId);
 	}
 
 	return (
@@ -186,7 +159,7 @@ function Home() {
 					</Card>
 				)}
 
-				{isLoading && canvases.length === 0 ? (
+				{isPending && canvases.length === 0 ? (
 					<Card variant="muted" padding={6}>
 						<Center>
 							<VStack gap={2} hAlign="center">
@@ -204,7 +177,7 @@ function Home() {
 								<Text type="supporting" justify="center">
 									{loadError}
 								</Text>
-								<Button label="Retry" onClick={loadCanvases} />
+								<Button label="Retry" onClick={() => void loadCanvases()} />
 								{canvases.length > 0 && (
 									<Text type="supporting">Showing cached drawings below</Text>
 								)}

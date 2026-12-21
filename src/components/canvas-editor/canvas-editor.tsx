@@ -9,6 +9,7 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
 	ArrowLeft,
@@ -17,6 +18,7 @@ import {
 	History,
 	Image,
 	Layers,
+	MessageSquare,
 	Pencil,
 	PenTool,
 	Save,
@@ -28,7 +30,11 @@ import { getCurrentUser } from "#/lib/session";
 import { useCanvasStore } from "#/stores/canvas";
 import { useUIStore } from "#/stores/ui";
 import { useTheme } from "../../hooks/usetheme";
-import { updateCanvasTitle } from "../../services/canvases";
+import {
+	type CanvasData,
+	canvasKeys,
+	updateCanvasTitle,
+} from "../../services/canvases";
 import {
 	type ExcalidrawLibraryFile,
 	getLibraryAssetUrl,
@@ -37,6 +43,7 @@ import {
 	setUserLibrary,
 	toLibraryItems,
 } from "../../services/libraries";
+import { ChatPanel } from "../chat-panel";
 import { LibraryPanelTab } from "../library-panel-tab";
 import { Sidebar } from "../sidebar";
 import { useCanvasHandlers } from "./use-canvas-handlers";
@@ -64,6 +71,7 @@ export function CanvasEditor({
 	username: propUsername,
 }: CanvasEditorProps) {
 	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 	const { mode } = useTheme();
 
 	// --- Lifecycle hook (loading, saving, realtime) ---
@@ -201,21 +209,18 @@ export function CanvasEditor({
 	const handleTitleSave = useCallback(async () => {
 		if (!id || !titleInput.trim()) return;
 		try {
-			const withTimeout = <T,>(p: Promise<T>) =>
-				Promise.race([
-					p,
-					new Promise<never>((_, rej) =>
-						setTimeout(
-							() => rej(new Error("Saving title timed out — slow network")),
-							12000,
-						),
-					),
-				]);
-			await withTimeout(updateCanvasTitle(id, titleInput.trim()));
+			const title = titleInput.trim();
+			await updateCanvasTitle(id, title);
+			queryClient.setQueryData<CanvasData | null>(
+				canvasKeys.detail(id),
+				(prev) =>
+					prev ? { ...prev, title, updatedAt: new Date().toISOString() } : prev,
+			);
+			void queryClient.invalidateQueries({ queryKey: canvasKeys.list() });
 			if (lifecycle.canvasData) {
 				lifecycle.setCanvasData({
 					...lifecycle.canvasData,
-					title: titleInput.trim(),
+					title,
 				});
 			}
 			setIsEditingTitle(false);
@@ -224,6 +229,7 @@ export function CanvasEditor({
 		}
 	}, [
 		id,
+		queryClient,
 		titleInput,
 		lifecycle.canvasData,
 		lifecycle.setCanvasData,
@@ -307,9 +313,22 @@ export function CanvasEditor({
 						>
 							<Icon icon={Layers} size="sm" />
 						</mod.Sidebar.TabTrigger>
+						<mod.Sidebar.TabTrigger
+							tab="drawy-chat"
+							title="Chat"
+							aria-label="Chat"
+						>
+							<Icon icon={MessageSquare} size="sm" />
+						</mod.Sidebar.TabTrigger>
 					</mod.DefaultSidebar.TabTriggers>
 					<mod.Sidebar.Tab tab="drawy-libraries">
 						<LibraryPanelTab />
+					</mod.Sidebar.Tab>
+					<mod.Sidebar.Tab tab="drawy-chat">
+						<ChatPanel
+							canvasId={id}
+							username={lifecycle.username || "Anonymous"}
+						/>
 					</mod.Sidebar.Tab>
 				</mod.DefaultSidebar>
 			</>
@@ -320,6 +339,8 @@ export function CanvasEditor({
 		handlers.handleImportFromJSON,
 		handlers.handleExportToPNG,
 		handlers.handleExportToSVG,
+		id,
+		lifecycle.username,
 	]);
 
 	// --- Loading / error states (slow-network aware) ---

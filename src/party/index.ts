@@ -1,10 +1,11 @@
 import { exports } from "cloudflare:workers";
 import serverEntry from "../server";
 import { ApiServer } from "./api-server";
+import { ChatServer } from "./chat-server";
 import { EditorServer } from "./editor-server";
 import { OccupancyServer } from "./occupancy-server";
 
-export { ApiServer, EditorServer, OccupancyServer };
+export { ApiServer, ChatServer, EditorServer, OccupancyServer };
 
 /** One worker serves both the site (TanStack Start) and the realtime rooms.
  * `/parties/:party/:room` is handled by Durable Objects; everything else —
@@ -18,9 +19,11 @@ export default {
 			const binding =
 				party === "main"
 					? exports.EditorServer
-					: party === "rooms"
-						? exports.OccupancyServer
-						: undefined;
+					: party === "chat"
+						? exports.ChatServer
+						: party === "rooms"
+							? exports.OccupancyServer
+							: undefined;
 			if (binding) return binding.getByName(room).fetch(request);
 			return new Response("Unknown party", { status: 404 });
 		}

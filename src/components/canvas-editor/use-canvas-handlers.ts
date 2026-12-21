@@ -9,23 +9,6 @@ import {
 	getPersistentAppState,
 } from "./utils";
 
-function withTimeout<T>(
-	promise: Promise<T>,
-	ms: number,
-	label: string,
-): Promise<T> {
-	let timer: ReturnType<typeof setTimeout>;
-	const timeout = new Promise<never>((_, reject) => {
-		timer = setTimeout(
-			() => reject(new Error(`${label} timed out after ${ms}ms`)),
-			ms,
-		);
-	});
-	return Promise.race([promise, timeout]).finally(() =>
-		clearTimeout(timer),
-	) as Promise<T>;
-}
-
 interface UseCanvasHandlersOptions {
 	id: string;
 	filesRef: React.RefObject<BinaryFiles>;
@@ -71,11 +54,7 @@ export function useCanvasHandlers({
 		try {
 			const prunedFiles = pruneUnusedFiles(filesRef.current, currentElements);
 			filesRef.current = prunedFiles;
-			await withTimeout(
-				saveCanvas(id, currentElements, currentAppState, prunedFiles),
-				12000,
-				"Saving canvas",
-			);
+			await saveCanvas(id, currentElements, currentAppState, prunedFiles);
 			setSaveStatus("saved");
 			realtimeRef.current?.broadcastSaved();
 		} catch (error) {

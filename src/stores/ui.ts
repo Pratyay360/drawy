@@ -7,12 +7,8 @@ export interface ShareModalState {
 	isOwner: boolean;
 	sharedWith: string[];
 	isPublic: boolean;
-	/** Transient share-form state. */
+	/** Transient share-form state. Users list and mutations live in TanStack Query. */
 	targetUser: string;
-	availableUsers: string[];
-	isSharing: boolean;
-	isTogglingPublic: boolean;
-	unsharingUser: string | null;
 	errorMsg: string | null;
 	copied: boolean;
 	publicCopied: boolean;
@@ -44,11 +40,7 @@ interface UIState {
 	closeShareCanvas: () => void;
 
 	setShareTargetUser: (value: string) => void;
-	setShareAvailableUsers: (value: string[]) => void;
-	setShareIsSharing: (value: boolean) => void;
-	setShareIsTogglingPublic: (value: boolean) => void;
 	setShareIsPublic: (value: boolean) => void;
-	setShareUnsharingUser: (value: string | null) => void;
 	setShareErrorMsg: (value: string | null) => void;
 	setShareCopied: (value: boolean) => void;
 	setSharePublicCopied: (value: boolean) => void;
@@ -59,10 +51,6 @@ interface UIState {
 
 const emptyShareForm = {
 	targetUser: "",
-	availableUsers: [] as string[],
-	isSharing: false,
-	isTogglingPublic: false,
-	unsharingUser: null as string | null,
 	errorMsg: null as string | null,
 	copied: false,
 	publicCopied: false,
@@ -109,16 +97,8 @@ export const useUIStore = create<UIState>((set) => ({
 
 	setShareTargetUser: (targetUser) =>
 		set((s) => ({ shareModal: { ...s.shareModal, targetUser } })),
-	setShareAvailableUsers: (availableUsers) =>
-		set((s) => ({ shareModal: { ...s.shareModal, availableUsers } })),
-	setShareIsSharing: (isSharing) =>
-		set((s) => ({ shareModal: { ...s.shareModal, isSharing } })),
-	setShareIsTogglingPublic: (isTogglingPublic) =>
-		set((s) => ({ shareModal: { ...s.shareModal, isTogglingPublic } })),
 	setShareIsPublic: (isPublic) =>
 		set((s) => ({ shareModal: { ...s.shareModal, isPublic } })),
-	setShareUnsharingUser: (unsharingUser) =>
-		set((s) => ({ shareModal: { ...s.shareModal, unsharingUser } })),
 	setShareErrorMsg: (errorMsg) =>
 		set((s) => ({ shareModal: { ...s.shareModal, errorMsg } })),
 	setShareCopied: (copied) =>

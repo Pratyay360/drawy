@@ -1,9 +1,10 @@
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCanvasStore } from "#/stores/canvas";
 import {
-	loadCanvas,
+	canvasQueryOptions,
 	sanitizeExcalidrawAppState,
 	saveCanvas,
 } from "../../services/canvases";
@@ -40,6 +41,7 @@ interface UseCanvasLifecycleOptions {
 
 export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 
 	const canvasData = useCanvasStore((s) => s.canvasData);
 	const loading = useCanvasStore((s) => s.loading);
@@ -135,11 +137,7 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 			setLoadError(null);
 
 			try {
-				const data = await withTimeout(
-					loadCanvas(canvasId),
-					12000,
-					"Loading canvas",
-				);
+				const data = await queryClient.fetchQuery(canvasQueryOptions(canvasId));
 				if (seq !== fetchSeqRef.current) return;
 				if (data) {
 					const sanitizedAppState = sanitizeExcalidrawAppState(data.appState);
@@ -202,6 +200,7 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 		},
 		[
 			navigate,
+			queryClient,
 			setCanvasData,
 			setElements,
 			setAppState,
@@ -329,11 +328,7 @@ export function useCanvasLifecycle({ id }: UseCanvasLifecycleOptions) {
 			try {
 				const prunedFiles = pruneUnusedFiles(filesRef.current, elements);
 				filesRef.current = prunedFiles;
-				await withTimeout(
-					saveCanvas(id, elements, appState, prunedFiles),
-					12000,
-					"Saving canvas",
-				);
+				await saveCanvas(id, elements, appState, prunedFiles);
 				setSaveStatus("saved");
 				realtimeRef.current?.broadcastSaved();
 			} catch (error) {

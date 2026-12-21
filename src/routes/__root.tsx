@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
 	HeadContent,
+	ScriptOnce,
 	Scripts,
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -91,48 +92,39 @@ function RootNotFound() {
 	return <NotFoundPage />;
 }
 
-function Devtools() {
-	const [DevtoolsComponent, setDevtoolsComponent] =
-		useState<React.ComponentType | null>(null);
-
-	useEffect(() => {
-		if (process.env.NODE_ENV !== "development") return;
-		void Promise.all([
-			import("@tanstack/react-devtools"),
-			import("@tanstack/react-router-devtools"),
-			import("../integrations/tanstack-query/devtools"),
-		]).then(([dt, routerDt, queryDt]) => {
-			setDevtoolsComponent(() => () => (
-				<dt.TanStackDevtools
-					config={{ position: "bottom-right" }}
-					plugins={[
-						{
-							name: "Tanstack Router",
-							render: <routerDt.TanStackRouterDevtoolsPanel />,
-						},
-						queryDt.default,
-					]}
-				/>
-			));
-		});
-	}, []);
-
-	if (!DevtoolsComponent) return null;
-	return <DevtoolsComponent />;
+async function loadDevtools() {
+	const [dt, routerDt, queryDt, appDt] = await Promise.all([
+		import("@tanstack/react-devtools"),
+		import("@tanstack/react-router-devtools"),
+		import("../integrations/tanstack-query/devtools"),
+		import("../integrations/devtools/app-events-panel"),
+	]);
+	return () => (
+		<dt.TanStackDevtools
+			config={{ position: "bottom-right" }}
+			plugins={[
+				{
+					name: "Tanstack Router",
+					render: <routerDt.TanStackRouterDevtoolsPanel />,
+				},
+				queryDt.default,
+				{
+					name: "App Events",
+					render: <appDt.AppEventsPanel />,
+				},
+			]}
+		/>
+	);
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
-				<script dangerouslySetInnerHTML={{ __html: themeScript }} />
-				<script
-					dangerouslySetInnerHTML={{
-						__html: `window.dataLayer = window.dataLayer || [];
+				<ScriptOnce>{themeScript}</ScriptOnce>
+				<ScriptOnce>{`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`,
-					}}
-				/>
+gtag('js', new Date());`}</ScriptOnce>
 				<script
 					async
 					src="https://www.googletagmanager.com/gtm.js?id=GTM-T6QPHF34"
@@ -145,7 +137,7 @@ gtag('js', new Date());`,
 					<GlobalDialogs />
 					<WebMCPTools />
 				</AppThemeProvider>
-				<Devtools />
+				{import.meta.env.DEV ? <DevtoolsLazy /> : null}
 				<Scripts />
 				{/*<script
                     src="https://analytics.ahrefs.com/analytics.js"
@@ -155,4 +147,18 @@ gtag('js', new Date());`,
 			</body>
 		</html>
 	);
+}
+
+function DevtoolsLazy() {
+	const [DevtoolsComponent, setDevtoolsComponent] =
+		useState<React.ComponentType | null>(null);
+
+	useEffect(() => {
+		void loadDevtools().then((component) => {
+			setDevtoolsComponent(() => component);
+		});
+	}, []);
+
+	if (!DevtoolsComponent) return null;
+	return <DevtoolsComponent />;
 }

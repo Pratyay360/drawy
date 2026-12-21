@@ -1,5 +1,6 @@
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { AppState, BinaryFiles } from "@excalidraw/excalidraw/types";
+import { queryOptions } from "@tanstack/react-query";
 import { client } from "#/orpc/client";
 import {
 	publishCanvasListChanged,
@@ -57,17 +58,10 @@ export interface CanvasData extends Canvas {
 }
 
 /**
- * Subscribe to canvas list changes from other tabs via localStorage.
+ * Subscribe to canvas list changes from other tabs via localStorage
+ * and from other devices via the rooms socket.
  */
-export function subscribeCanvasListUpdates({
-	getCanvases: _getCanvases,
-	setCanvases: _setCanvases,
-	onRefresh,
-}: {
-	getCanvases: () => Canvas[];
-	setCanvases: (canvases: Canvas[]) => void;
-	onRefresh: () => void;
-}): () => void {
+export function subscribeCanvasListUpdates(onRefresh: () => void): () => void {
 	const handler = (e: StorageEvent) => {
 		if (e.key === CANVAS_SYNC_KEY) onRefresh();
 	};
@@ -116,6 +110,57 @@ function toCanvasData(row: {
 export interface RequestOptions {
 	signal?: AbortSignal;
 }
+
+/** Query keys for all server-side canvas data. Local editor and UI state
+ * stays in Zustand stores instead. */
+export const canvasKeys = {
+	all: ["canvases"] as const,
+	list: () => [...canvasKeys.all, "list"] as const,
+	detail: (id: string) => [...canvasKeys.all, "detail", id] as const,
+	publicDetail: (id: string) => [...canvasKeys.all, "public", id] as const,
+	versions: (id: string) => [...canvasKeys.all, "versions", id] as const,
+	availableUsers: () => [...canvasKeys.all, "users"] as const,
+};
+
+export const canvasesQueryOptions = () =>
+	queryOptions({
+		queryKey: canvasKeys.list(),
+		queryFn: ({ signal }) => listCanvases({ signal }),
+		staleTime: 30_000,
+		retry: false,
+	});
+
+export const canvasQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: canvasKeys.detail(id),
+		queryFn: ({ signal }) => loadCanvas(id, { signal }),
+		staleTime: 0,
+		retry: false,
+	});
+
+export const publicCanvasQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: canvasKeys.publicDetail(id),
+		queryFn: () => loadPublicCanvas(id),
+		staleTime: 0,
+		retry: false,
+	});
+
+export const canvasVersionsQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: canvasKeys.versions(id),
+		queryFn: ({ signal }) => listCanvasVersions(id, { signal }),
+		staleTime: 0,
+		retry: false,
+	});
+
+export const availableUsersQueryOptions = () =>
+	queryOptions({
+		queryKey: canvasKeys.availableUsers(),
+		queryFn: ({ signal }) => listAvailableUsers({ signal }),
+		staleTime: 30_000,
+		retry: false,
+	});
 
 export async function listCanvases(
 	options?: RequestOptions,

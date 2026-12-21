@@ -10,11 +10,13 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Token } from "@astryxdesign/core/Token";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, Share2, UserPlus, UserX } from "lucide-react";
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import { useUIStore } from "#/stores/ui";
 import {
-	listAvailableUsers,
+	availableUsersQueryOptions,
+	canvasKeys,
 	setCanvasPublic,
 	shareCanvas,
 	unshareCanvas,
@@ -28,81 +30,112 @@ export function ShareCanvasModal() {
 	const sharedWith = useUIStore((s) => s.shareModal.sharedWith);
 	const isPublic = useUIStore((s) => s.shareModal.isPublic);
 	const targetUser = useUIStore((s) => s.shareModal.targetUser);
-	const availableUsers = useUIStore((s) => s.shareModal.availableUsers);
-	const isSharing = useUIStore((s) => s.shareModal.isSharing);
-	const isTogglingPublic = useUIStore((s) => s.shareModal.isTogglingPublic);
-	const unsharingUser = useUIStore((s) => s.shareModal.unsharingUser);
 	const errorMsg = useUIStore((s) => s.shareModal.errorMsg);
 	const copied = useUIStore((s) => s.shareModal.copied);
 	const publicCopied = useUIStore((s) => s.shareModal.publicCopied);
 	const closeShareCanvas = useUIStore((s) => s.closeShareCanvas);
 	const setShareTargetUser = useUIStore((s) => s.setShareTargetUser);
-	const setShareAvailableUsers = useUIStore((s) => s.setShareAvailableUsers);
-	const setShareIsSharing = useUIStore((s) => s.setShareIsSharing);
-	const setShareIsTogglingPublic = useUIStore(
-		(s) => s.setShareIsTogglingPublic,
-	);
 	const setShareIsPublic = useUIStore((s) => s.setShareIsPublic);
-	const setShareUnsharingUser = useUIStore((s) => s.setShareUnsharingUser);
 	const setShareErrorMsg = useUIStore((s) => s.setShareErrorMsg);
 	const setShareCopied = useUIStore((s) => s.setShareCopied);
 	const setSharePublicCopied = useUIStore((s) => s.setSharePublicCopied);
+	const queryClient = useQueryClient();
+
+	const { data: availableUsers = [] } = useQuery({
+		...availableUsersQueryOptions(),
+		enabled: isOpen,
+	});
+
+	const invalidateCanvas = () => {
+		if (canvasId) {
+			void queryClient.invalidateQueries({
+				queryKey: canvasKeys.detail(canvasId),
+			});
+		}
+		void queryClient.invalidateQueries({ queryKey: canvasKeys.list() });
+	};
+
+	const shareMutation = useMutation({
+		mutationFn: (username: string) => shareCanvas(canvasId ?? "", username),
+		onSuccess: () => {
+			setShareTargetUser("");
+			invalidateCanvas();
+		},
+		onError: (error: unknown) => {
+			setShareErrorMsg(
+				error instanceof Error ? error.message : "Failed to share canvas.",
+			);
+		},
+	});
+
+	const unshareMutation = useMutation({
+		mutationFn: (username: string) => unshareCanvas(canvasId ?? "", username),
+		onSuccess: () => {
+			invalidateCanvas();
+		},
+		onError: (error: unknown) => {
+			setShareErrorMsg(
+				`Failed to remove share: ${error instanceof Error ? error.message : String(error)}`,
+			);
+		},
+	});
+
+	const publicMutation = useMutation({
+		mutationFn: (next: boolean) => setCanvasPublic(canvasId ?? "", next),
+		onSuccess: (_data, next) => {
+			setShareIsPublic(next);
+			invalidateCanvas();
+		},
+		onError: (error: unknown) => {
+			setShareErrorMsg(
+				error instanceof Error
+					? error.message
+					: "Failed to update link sharing.",
+			);
+		},
+	});
+
+	const isSharing = shareMutation.isPending;
+	const isTogglingPublic = publicMutation.isPending;
+	const unsharingUser = unshareMutation.isPending
+		? unshareMutation.variables
+		: null;
+
+	useEffect(() => {
+		if (isOpen) {
+			void queryClient.invalidateQueries({
+				queryKey: canvasKeys.availableUsers(),
+			});
+			setShareErrorMsg(null);
+			setShareTargetUser("");
+			setShareCopied(false);
+		}
+	}, [
+		isOpen,
+		queryClient,
+		setShareErrorMsg,
+		setShareTargetUser,
+		setShareCopied,
+	]);
+
+	if (!canvasId) return null;
 
 	const onOpenChange = (open: boolean) => {
 		if (!open) closeShareCanvas();
 	};
 
-	const loadUsers = useCallback(async () => {
-		try {
-			const users = await listAvailableUsers();
-			setShareAvailableUsers(users);
-		} catch (error) {
-			console.error("Failed to load users for sharing:", error);
-		}
-	}, [setShareAvailableUsers]);
-
-	useEffect(() => {
-		if (isOpen) {
-			void loadUsers();
-			setShareErrorMsg(null);
-			setShareTargetUser("");
-			setShareCopied(false);
-		}
-	}, [isOpen, loadUsers, setShareErrorMsg, setShareTargetUser, setShareCopied]);
-
-	if (!canvasId) return null;
-
-	async function handleAddShare(usernameToShare: string) {
+	function handleAddShare(usernameToShare: string) {
 		if (!canvasId) return;
 		const username = usernameToShare.trim();
 		if (!username) return;
-		setShareIsSharing(true);
 		setShareErrorMsg(null);
-		try {
-			await shareCanvas(canvasId, username);
-			setShareTargetUser("");
-		} catch (error: unknown) {
-			const message =
-				error instanceof Error ? error.message : "Failed to share canvas.";
-			setShareErrorMsg(message);
-		} finally {
-			setShareIsSharing(false);
-		}
+		shareMutation.mutate(username);
 	}
 
-	async function handleRemoveShare(usernameToRemove: string) {
+	function handleRemoveShare(usernameToRemove: string) {
 		if (!canvasId) return;
-		setShareUnsharingUser(usernameToRemove);
 		setShareErrorMsg(null);
-		try {
-			await unshareCanvas(canvasId, usernameToRemove);
-		} catch (error: unknown) {
-			throw new Error(
-				`Failed to remove share: ${error instanceof Error ? error.message : String(error)}`,
-			);
-		} finally {
-			setShareUnsharingUser(null);
-		}
+		unshareMutation.mutate(usernameToRemove);
 	}
 
 	function handleCopyLink() {
@@ -119,22 +152,10 @@ export function ShareCanvasModal() {
 		setTimeout(() => setSharePublicCopied(false), 2000);
 	}
 
-	async function handleTogglePublic(next: boolean) {
+	function handleTogglePublic(next: boolean) {
 		if (!canvasId || !isOwner) return;
-		setShareIsTogglingPublic(true);
 		setShareErrorMsg(null);
-		try {
-			await setCanvasPublic(canvasId, next);
-			setShareIsPublic(next);
-		} catch (error: unknown) {
-			const message =
-				error instanceof Error
-					? error.message
-					: "Failed to update link sharing.";
-			setShareErrorMsg(message);
-		} finally {
-			setShareIsTogglingPublic(false);
-		}
+		publicMutation.mutate(next);
 	}
 
 	const unsharedAvailableUsers = availableUsers.filter(
