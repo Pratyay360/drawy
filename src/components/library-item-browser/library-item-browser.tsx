@@ -16,6 +16,7 @@ import {
 	Search,
 } from "lucide-react";
 import { useEffect, useMemo } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useLibraryItemStore } from "#/stores/library-item";
 import type { SavedLibrary } from "../../services/libraries";
 import { LibraryItemThumbnail } from "./library-item-thumbnail";
@@ -33,10 +34,14 @@ export function LibraryItemBrowser({
 	onBack,
 	onRefreshContent,
 }: LibraryItemBrowserProps) {
-	const query = useLibraryItemStore((s) => s.query);
-	const refreshing = useLibraryItemStore((s) => s.refreshing);
-	const setQuery = useLibraryItemStore((s) => s.setQuery);
-	const setRefreshing = useLibraryItemStore((s) => s.setRefreshing);
+	const { query, refreshing, setQuery, setRefreshing } = useLibraryItemStore(
+		useShallow((s) => ({
+			query: s.query,
+			refreshing: s.refreshing,
+			setQuery: s.setQuery,
+			setRefreshing: s.setRefreshing,
+		})),
+	);
 
 	const hasContent = Array.isArray(library.items) && library.items.length > 0;
 	const items = useMemo(() => {
@@ -165,9 +170,6 @@ export function LibraryItemBrowser({
 						<Icon icon={CloudDownload} size="lg" />
 						<VStack gap={1} hAlign="center">
 							<Text weight="medium">Content not downloaded yet</Text>
-							<Text type="supporting">
-								Download this library to browse and use its items.
-							</Text>
 						</VStack>
 						<Button
 							label="Download items"

@@ -1,5 +1,6 @@
 import type { AppState, BinaryFiles } from "@excalidraw/excalidraw/types";
-import { useCallback } from "react";
+import { type RefObject, useCallback } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useCanvasStore } from "#/stores/canvas";
 import { saveCanvas, uploadCanvasAsset } from "../../services/canvases";
 import { pruneUnusedFiles, uploadPendingAssets } from "../../utils/assets";
@@ -7,21 +8,21 @@ import {
 	areAppStatesEqual,
 	areElementsEqual,
 	getPersistentAppState,
-} from "./utils";
+} from "../library-browser/utils";
 
 interface UseCanvasHandlersOptions {
 	id: string;
-	filesRef: React.RefObject<BinaryFiles>;
+	filesRef: RefObject<BinaryFiles>;
 	excalidrawAPI:
 		| import("@excalidraw/excalidraw/types").ExcalidrawImperativeAPI
 		| null;
-	isSavingRef: React.RefObject<boolean>;
-	realtimeRef: React.RefObject<
+	isSavingRef: RefObject<boolean>;
+	realtimeRef: RefObject<
 		import("../../utils/canvas-realtime").CanvasRealtime | null
 	>;
-	applyingRemoteRef: React.RefObject<boolean>;
-	lastLocalEditRef: React.RefObject<number>;
-	lastSavedData: React.RefObject<{
+	applyingRemoteRef: RefObject<boolean>;
+	lastLocalEditRef: RefObject<number>;
+	lastSavedData: RefObject<{
 		elements: { id: string; version: number }[];
 		appState: Partial<AppState>;
 	}>;
@@ -37,9 +38,13 @@ export function useCanvasHandlers({
 	lastLocalEditRef,
 	lastSavedData,
 }: UseCanvasHandlersOptions) {
-	const setElements = useCanvasStore((s) => s.setElements);
-	const setAppState = useCanvasStore((s) => s.setAppState);
-	const setSaveStatus = useCanvasStore((s) => s.setSaveStatus);
+	const { setElements, setAppState, setSaveStatus } = useCanvasStore(
+		useShallow((s) => ({
+			setElements: s.setElements,
+			setAppState: s.setAppState,
+			setSaveStatus: s.setSaveStatus,
+		})),
+	);
 
 	const handleManualSave = useCallback(async () => {
 		const {
@@ -104,8 +109,6 @@ export function useCanvasHandlers({
 				for (const [fileId, file] of Object.entries(newFiles)) {
 					if (!file) continue;
 					const existing = currentFiles[fileId];
-					// Never overwrite an already-uploaded asset URL with Excalidraw's
-					// in-memory data: URL copy from `this.files`.
 					const isStaleDataCopy =
 						existing != null &&
 						!existing.dataURL?.startsWith("data:") &&
@@ -167,8 +170,8 @@ export function useCanvasHandlers({
 
 			if (!elementsChanged && !appStateChanged && !filesChanged) return;
 
-			setElements([...excalidrawElements]);
-			setAppState(currentPersistentState);
+			if (elementsChanged) setElements([...excalidrawElements]);
+			if (appStateChanged) setAppState(currentPersistentState);
 			if (applyingRemoteRef.current) {
 				lastSavedData.current = {
 					elements: currentElementsSig,

@@ -6,6 +6,7 @@ import { HStack, StackItem, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { Compass, Eye, Library } from "lucide-react";
 import { useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useLibraryStore } from "#/stores/library";
 import {
 	getLibraryAssetUrl,
@@ -16,8 +17,12 @@ import {
 } from "../services/libraries";
 
 export function LibraryPanelTab() {
-	const savedLibraries = useLibraryStore((s) => s.savedLibraries);
-	const setSavedLibraries = useLibraryStore((s) => s.setSavedLibraries);
+	const { savedLibraries, setSavedLibraries } = useLibraryStore(
+		useShallow((s) => ({
+			savedLibraries: s.savedLibraries,
+			setSavedLibraries: s.setSavedLibraries,
+		})),
+	);
 
 	useEffect(() => {
 		let active = true;
@@ -66,10 +71,7 @@ export function LibraryPanelTab() {
 						))}
 					</List>
 				) : (
-					<Text type="supporting">
-						No saved libraries yet. Save one to browse and use its items on your
-						canvas.
-					</Text>
+					<Text type="supporting">No saved libraries yet.</Text>
 				)}
 			</StackItem>
 

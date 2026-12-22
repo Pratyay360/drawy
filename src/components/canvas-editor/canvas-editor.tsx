@@ -25,7 +25,16 @@ import {
 	Share2,
 	Upload,
 } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef } from "react";
+import {
+	lazy,
+	type KeyboardEvent as ReactKeyboardEvent,
+	Suspense,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+} from "react";
+import { useShallow } from "zustand/react/shallow";
 import { getCurrentUser } from "#/lib/session";
 import { useCanvasStore } from "#/stores/canvas";
 import { useUIStore } from "#/stores/ui";
@@ -89,8 +98,12 @@ export function CanvasEditor({
 		lastSavedData: lifecycle.lastSavedData,
 	});
 
-	const openShareCanvas = useUIStore((s) => s.openShareCanvas);
-	const openVersionHistory = useUIStore((s) => s.openVersionHistory);
+	const { openShareCanvas, openVersionHistory } = useUIStore(
+		useShallow((s) => ({
+			openShareCanvas: s.openShareCanvas,
+			openVersionHistory: s.openVersionHistory,
+		})),
+	);
 
 	// --- Username initialization ---
 	const setUsername = useCanvasStore((s) => s.setUsername);
@@ -201,10 +214,15 @@ export function CanvasEditor({
 	}, [lifecycle.excalidrawAPI]);
 
 	// --- Title editing ---
-	const isEditingTitle = useCanvasStore((s) => s.isEditingTitle);
-	const titleInput = useCanvasStore((s) => s.titleInput);
-	const setIsEditingTitle = useCanvasStore((s) => s.setIsEditingTitle);
-	const setTitleInput = useCanvasStore((s) => s.setTitleInput);
+	const { isEditingTitle, titleInput, setIsEditingTitle, setTitleInput } =
+		useCanvasStore(
+			useShallow((s) => ({
+				isEditingTitle: s.isEditingTitle,
+				titleInput: s.titleInput,
+				setIsEditingTitle: s.setIsEditingTitle,
+				setTitleInput: s.setTitleInput,
+			})),
+		);
 
 	const handleTitleSave = useCallback(async () => {
 		if (!id || !titleInput.trim()) return;
@@ -237,7 +255,7 @@ export function CanvasEditor({
 	]);
 
 	const handleTitleKeyDown = useCallback(
-		(e: React.KeyboardEvent) => {
+		(e: ReactKeyboardEvent) => {
 			if (e.key === "Enter") {
 				void handleTitleSave();
 			} else if (e.key === "Escape") {
@@ -376,7 +394,7 @@ export function CanvasEditor({
 								label="Back to workspace"
 								variant="ghost"
 								icon={<Icon icon={ArrowLeft} size="sm" />}
-								onClick={() => navigate({ to: "/" })}
+								onClick={() => navigate({ to: "/drawings" })}
 							/>
 						</HStack>
 					</VStack>
@@ -416,7 +434,7 @@ export function CanvasEditor({
 									label="Back to workspace"
 									variant="ghost"
 									icon={<Icon icon={ArrowLeft} size="sm" />}
-									onClick={() => navigate({ to: "/" })}
+									onClick={() => navigate({ to: "/drawings" })}
 									tooltip="Back to workspace"
 								/>
 								<Divider orientation="vertical" />

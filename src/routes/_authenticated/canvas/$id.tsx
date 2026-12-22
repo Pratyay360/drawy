@@ -36,10 +36,6 @@ function EditorLoadError({ onRetry }: { onRetry: () => void }) {
 			<Center height="100%">
 				<VStack gap={3} hAlign="center" maxWidth={400}>
 					<Text weight="medium">Failed to load the editor</Text>
-					<Text type="supporting" justify="center">
-						The editor bundle could not be downloaded. Check your connection and
-						try again.
-					</Text>
 					<Button label="Retry" onClick={onRetry} />
 				</VStack>
 			</Center>

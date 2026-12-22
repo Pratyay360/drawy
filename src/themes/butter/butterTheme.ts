@@ -239,7 +239,7 @@ export const butterTheme = defineTheme({
 		},
 		"top-nav-item": {
 			base: {
-				color: "light-dark(#6E92FF, #FDEE8CCC)",
+				color: "light-dark(#2B50D8, #FDEE8CCC)",
 			},
 			// Selected item: full brand blue, no pill background — rely on weight +
 			// color for emphasis. Hover/active keep the neutral overlay.

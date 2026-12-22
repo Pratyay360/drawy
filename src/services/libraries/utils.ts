@@ -29,20 +29,29 @@ export async function toLibraryItems(
 	const raw = content?.libraryItems ?? content?.library;
 	if (!Array.isArray(raw)) return [];
 	try {
-		return raw.map((rawItem: any) => {
+		return raw.map((rawItem: unknown) => {
+			const item =
+				rawItem && typeof rawItem === "object"
+					? (rawItem as Record<string, unknown>)
+					: null;
 			const elements = Array.isArray(rawItem)
 				? rawItem
-				: Array.isArray(rawItem?.elements)
-					? rawItem.elements
+				: Array.isArray(item?.elements)
+					? (item.elements as unknown[])
 					: [];
-			const id = rawItem?.id || "";
-			const status = rawItem?.status || "published";
-			const created = rawItem?.created || Date.now();
-			const name = rawItem?.name;
-			const error = rawItem?.error;
+			const id = (item?.id as string) || "";
+			const status =
+				(item?.status as "published" | "unpublished") || "published";
+			const created = (item?.created as number) || Date.now();
+			const name = item?.name;
+			const error = item?.error;
 
 			const elementIds = elements
-				.map((element: any) => element?.id)
+				.map((element: unknown) =>
+					element && typeof element === "object"
+						? (element as Record<string, unknown>).id
+						: undefined,
+				)
 				.filter(Boolean)
 				.sort()
 				.join(",");
@@ -57,7 +66,7 @@ export async function toLibraryItems(
 				created,
 				name,
 				error,
-			} as LibraryItem;
+			} as unknown as LibraryItem;
 		});
 	} catch (error) {
 		console.error("Failed to normalize library items:", error);

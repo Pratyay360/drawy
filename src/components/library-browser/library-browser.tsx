@@ -9,6 +9,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Search } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useLibraryStore } from "#/stores/library";
 import {
 	type ExcalidrawLibrary,
@@ -44,19 +45,18 @@ export function LibraryBrowser({
 	initialBrowseId = null,
 	source = "canvas",
 }: LibraryBrowserProps) {
-	const libraries = useLibraryStore((s) => s.libraries);
-	const filteredLibraries = useLibraryStore((s) => s.filteredLibraries);
-	const savedLibraries = useLibraryStore((s) => s.savedLibraries);
-	const savingId = useLibraryStore((s) => s.savingId);
-	const refreshingId = useLibraryStore((s) => s.refreshingId);
-	const removingId = useLibraryStore((s) => s.removingId);
-	const loading = useLibraryStore((s) => s.loading);
-	const savedLoaded = useLibraryStore((s) => s.savedLoaded);
-	const searchQuery = useLibraryStore((s) => s.searchQuery);
-	const browsingId = useLibraryStore((s) => s.browsingId);
-	const pendingBrowseId = useLibraryStore((s) => s.pendingBrowseId);
-	const [actionError, setActionError] = useState<string | null>(null);
 	const {
+		libraries,
+		filteredLibraries,
+		savedLibraries,
+		savingId,
+		refreshingId,
+		removingId,
+		loading,
+		savedLoaded,
+		searchQuery,
+		browsingId,
+		pendingBrowseId,
 		init,
 		setLibraries,
 		setFilteredLibraries,
@@ -69,7 +69,34 @@ export function LibraryBrowser({
 		setSearchQuery,
 		setBrowsingId,
 		setPendingBrowseId,
-	} = useLibraryStore.getState();
+	} = useLibraryStore(
+		useShallow((s) => ({
+			libraries: s.libraries,
+			filteredLibraries: s.filteredLibraries,
+			savedLibraries: s.savedLibraries,
+			savingId: s.savingId,
+			refreshingId: s.refreshingId,
+			removingId: s.removingId,
+			loading: s.loading,
+			savedLoaded: s.savedLoaded,
+			searchQuery: s.searchQuery,
+			browsingId: s.browsingId,
+			pendingBrowseId: s.pendingBrowseId,
+			init: s.init,
+			setLibraries: s.setLibraries,
+			setFilteredLibraries: s.setFilteredLibraries,
+			setSavedLibraries: s.setSavedLibraries,
+			setSavingId: s.setSavingId,
+			setRefreshingId: s.setRefreshingId,
+			setRemovingId: s.setRemovingId,
+			setLoading: s.setLoading,
+			setSavedLoaded: s.setSavedLoaded,
+			setSearchQuery: s.setSearchQuery,
+			setBrowsingId: s.setBrowsingId,
+			setPendingBrowseId: s.setPendingBrowseId,
+		})),
+	);
+	const [actionError, setActionError] = useState<string | null>(null);
 
 	const refreshSaved = useCallback(async () => {
 		const saved = await getSavedLibraries();
@@ -275,7 +302,7 @@ export function LibraryBrowser({
 
 			{savedLibraries.length > 0 && (
 				<VStack gap={3}>
-					<HStack gap={2} vAlign="center">
+					<HStack gap={2} align="center">
 						<Heading level={3}>Saved libraries</Heading>
 						<Text type="supporting">({savedLibraries.length})</Text>
 					</HStack>
@@ -296,7 +323,7 @@ export function LibraryBrowser({
 			)}
 
 			<VStack gap={3}>
-				<HStack justify="between" vAlign="center" gap={3} wrap="wrap">
+				<HStack justify="between" align="center" gap={3} wrap="wrap">
 					<Heading level={3}>Browse libraries</Heading>
 					<VStack maxWidth={280} width="100%">
 						<TextInput

@@ -2,13 +2,18 @@ import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { Library } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useUIStore } from "#/stores/ui";
 import { LibraryBrowser } from "./library-browser";
 
 export function LibraryBrowserModal() {
-	const isOpen = useUIStore((s) => s.libraryModal.isOpen);
-	const initialBrowseId = useUIStore((s) => s.libraryModal.initialBrowseId);
-	const closeLibraryBrowser = useUIStore((s) => s.closeLibraryBrowser);
+	const { isOpen, initialBrowseId, closeLibraryBrowser } = useUIStore(
+		useShallow((s) => ({
+			isOpen: s.libraryModal.isOpen,
+			initialBrowseId: s.libraryModal.initialBrowseId,
+			closeLibraryBrowser: s.closeLibraryBrowser,
+		})),
+	);
 
 	const handleOpenChange = (open: boolean) => {
 		if (!open) {

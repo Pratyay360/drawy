@@ -1,4 +1,5 @@
 import { MousePointer2 } from "lucide-react";
+import type { CSSProperties } from "react";
 
 /**
  * Picks black or white label text for a background color using its WCAG
@@ -24,7 +25,7 @@ export const Cursor = ({
 	name,
 }: {
 	className?: string;
-	style?: React.CSSProperties;
+	style?: CSSProperties;
 	color: string;
 	name: string;
 }) => {

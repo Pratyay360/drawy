@@ -5,7 +5,7 @@ import {
 	ScriptOnce,
 	Scripts,
 } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { type ComponentType, type ReactNode, useEffect, useState } from "react";
 import {
 	jsonLd,
 	ORGANIZATION_JSON_LD,
@@ -54,6 +54,19 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 		],
 		scripts: [jsonLd(WEBSITE_JSON_LD), jsonLd(ORGANIZATION_JSON_LD)],
 		links: [
+			{
+				rel: "preconnect",
+				href: "https://fonts.googleapis.com",
+			},
+			{
+				rel: "preconnect",
+				href: "https://fonts.gstatic.com",
+				crossOrigin: "anonymous",
+			},
+			{
+				rel: "stylesheet",
+				href: "https://fonts.googleapis.com/css2?family=Fustat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manufacturing+Consent&family=Outfit:wght@400;500;600;700&family=Sarina&display=swap",
+			},
 			{
 				rel: "preconnect",
 				href: "https://www.googletagmanager.com",
@@ -117,7 +130,7 @@ async function loadDevtools() {
 	);
 }
 
-function RootDocument({ children }: { children: React.ReactNode }) {
+function RootDocument({ children }: { children: ReactNode }) {
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
@@ -151,7 +164,7 @@ gtag('js', new Date());`}</ScriptOnce>
 
 function DevtoolsLazy() {
 	const [DevtoolsComponent, setDevtoolsComponent] =
-		useState<React.ComponentType | null>(null);
+		useState<ComponentType | null>(null);
 
 	useEffect(() => {
 		void loadDevtools().then((component) => {

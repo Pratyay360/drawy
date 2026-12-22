@@ -60,7 +60,9 @@ function methodNotAllowed(allowed: string): Response {
 	return jsonResponse(
 		{ error: "invalid_request", error_description: "Method not allowed." },
 		405,
-		{ allow: allowed },
+		{
+			allow: allowed,
+		},
 	);
 }
 
@@ -240,7 +242,7 @@ const registrationSchema = z
 		response_types: z.array(z.string().min(1).max(64)).optional(),
 		token_endpoint_auth_method: z.string().min(1).max(64).optional(),
 	})
-	.passthrough();
+	.loose();
 
 export async function handleOAuthRegisterRequest(
 	request: Request,
@@ -771,10 +773,9 @@ export async function validateAuthorizationParams(
 	}
 
 	const rawScope = params.get("scope");
-	const scopes =
-		rawScope && rawScope.trim()
-			? Array.from(new Set(rawScope.trim().split(/\s+/)))
-			: [...MCP_OAUTH_SCOPES];
+	const scopes = rawScope?.trim()
+		? Array.from(new Set(rawScope.trim().split(/\s+/)))
+		: [...MCP_OAUTH_SCOPES];
 	if (
 		scopes.length === 0 ||
 		scopes.some(

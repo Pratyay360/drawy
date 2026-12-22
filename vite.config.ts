@@ -27,16 +27,10 @@ export default defineConfig({
 		}),
 		cloudflare({ viteEnvironment: { name: "ssr" } }),
 		tanstackStart({
-			// Prerendering renders every page in one process, which drifts React's
-			// useId counter. The static markup then hydrates against fresh client IDs
-			// and throws React #418. Pages are SSR'd at runtime instead.
 			prerender: { enabled: false },
 		}),
 		react(),
 		tailwindcss(),
-		// Prerender is off, so generate the sitemap from the public routes directly.
-		// "/" is left out: it is the authenticated workspace, which redirects to
-		// /login when signed out and carries a noindex tag either way.
 		sitemap({
 			hostname: process.env.VITE_SITE_URL,
 			outDir: ".cloudflare/output/v1/workers/default/assets",
@@ -45,7 +39,6 @@ export default defineConfig({
 				"*": 0.5,
 				"/about": 0.9,
 				"/help": 0.9,
-				"/changelog": 0.7,
 				"/contact": 0.6,
 				"/login": 0.6,
 				"/privacy": 0.3,

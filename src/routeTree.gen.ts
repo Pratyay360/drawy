@@ -9,9 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as HelpRouteImport } from './routes/help'
@@ -21,7 +21,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as DotwellKnownSplatRouteImport } from './routes/[.]well-known.$'
-import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedDrawingsRouteImport } from './routes/_authenticated/drawings'
 import { Route as ApiSplatRouteImport } from './routes/api.$'
 import { Route as ApiMcpRouteImport } from './routes/api.mcp'
 import { Route as AssetsSplatRouteImport } from './routes/assets.$'
@@ -33,6 +33,11 @@ import { Route as ViewIdRouteImport } from './routes/view.$id'
 import { Route as AuthenticatedCanvasIdRouteImport } from './routes/_authenticated/canvas/$id'
 import { Route as ApiRpcSplatRouteImport } from './routes/api.rpc.$'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
@@ -40,11 +45,6 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChangelogRoute = ChangelogRouteImport.update({
-  id: '/changelog',
-  path: '/changelog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -92,9 +92,9 @@ const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
   path: '/.well-known/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthenticatedDrawingsRoute = AuthenticatedDrawingsRouteImport.update({
+  id: '/drawings',
+  path: '/drawings',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const ApiSplatRoute = ApiSplatRouteImport.update({
@@ -149,9 +149,8 @@ const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AuthenticatedIndexRoute
+  '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/help': typeof HelpRoute
@@ -161,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/terms': typeof TermsRoute
   '/.well-known/$': typeof DotwellKnownSplatRoute
+  '/drawings': typeof AuthenticatedDrawingsRoute
   '/api/$': typeof ApiSplatRoute
   '/api/mcp': typeof ApiMcpRoute
   '/assets/$': typeof AssetsSplatRoute
@@ -173,8 +173,8 @@ export interface FileRoutesByFullPath {
   '/api/rpc/$': typeof ApiRpcSplatRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/help': typeof HelpRoute
@@ -184,6 +184,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/terms': typeof TermsRoute
   '/.well-known/$': typeof DotwellKnownSplatRoute
+  '/drawings': typeof AuthenticatedDrawingsRoute
   '/api/$': typeof ApiSplatRoute
   '/api/mcp': typeof ApiMcpRoute
   '/assets/$': typeof AssetsSplatRoute
@@ -192,15 +193,14 @@ export interface FileRoutesByTo {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/token': typeof OauthTokenRoute
   '/view/$id': typeof ViewIdRoute
-  '/': typeof AuthenticatedIndexRoute
   '/canvas/$id': typeof AuthenticatedCanvasIdRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
-  '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/help': typeof HelpRoute
@@ -210,6 +210,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/terms': typeof TermsRoute
   '/.well-known/$': typeof DotwellKnownSplatRoute
+  '/_authenticated/drawings': typeof AuthenticatedDrawingsRoute
   '/api/$': typeof ApiSplatRoute
   '/api/mcp': typeof ApiMcpRoute
   '/assets/$': typeof AssetsSplatRoute
@@ -218,7 +219,6 @@ export interface FileRoutesById {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/token': typeof OauthTokenRoute
   '/view/$id': typeof ViewIdRoute
-  '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/canvas/$id': typeof AuthenticatedCanvasIdRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
 }
@@ -227,7 +227,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/changelog'
     | '/contact'
     | '/cookies'
     | '/help'
@@ -237,6 +236,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/terms'
     | '/.well-known/$'
+    | '/drawings'
     | '/api/$'
     | '/api/mcp'
     | '/assets/$'
@@ -249,8 +249,8 @@ export interface FileRouteTypes {
     | '/api/rpc/$'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/about'
-    | '/changelog'
     | '/contact'
     | '/cookies'
     | '/help'
@@ -260,6 +260,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/terms'
     | '/.well-known/$'
+    | '/drawings'
     | '/api/$'
     | '/api/mcp'
     | '/assets/$'
@@ -268,14 +269,13 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/token'
     | '/view/$id'
-    | '/'
     | '/canvas/$id'
     | '/api/rpc/$'
   id:
     | '__root__'
+    | '/'
     | '/_authenticated'
     | '/about'
-    | '/changelog'
     | '/contact'
     | '/cookies'
     | '/help'
@@ -285,6 +285,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/terms'
     | '/.well-known/$'
+    | '/_authenticated/drawings'
     | '/api/$'
     | '/api/mcp'
     | '/assets/$'
@@ -293,15 +294,14 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/token'
     | '/view/$id'
-    | '/_authenticated/'
     | '/_authenticated/canvas/$id'
     | '/api/rpc/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
-  ChangelogRoute: typeof ChangelogRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   HelpRoute: typeof HelpRoute
@@ -324,6 +324,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated': {
       id: '/_authenticated'
       path: ''
@@ -336,13 +343,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/changelog': {
-      id: '/changelog'
-      path: '/changelog'
-      fullPath: '/changelog'
-      preLoaderRoute: typeof ChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -408,11 +408,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotwellKnownSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/': {
-      id: '/_authenticated/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+    '/_authenticated/drawings': {
+      id: '/_authenticated/drawings'
+      path: '/drawings'
+      fullPath: '/drawings'
+      preLoaderRoute: typeof AuthenticatedDrawingsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/api/$': {
@@ -489,12 +489,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedDrawingsRoute: typeof AuthenticatedDrawingsRoute
   AuthenticatedCanvasIdRoute: typeof AuthenticatedCanvasIdRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedDrawingsRoute: AuthenticatedDrawingsRoute,
   AuthenticatedCanvasIdRoute: AuthenticatedCanvasIdRoute,
 }
 
@@ -503,9 +503,9 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
-  ChangelogRoute: ChangelogRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
   HelpRoute: HelpRoute,

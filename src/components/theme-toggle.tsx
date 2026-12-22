@@ -4,7 +4,17 @@ import { Check, Monitor, Moon, Palette, Sun } from "lucide-react";
 import { useTheme } from "../hooks/usetheme";
 import { type ThemeName, themeNames, themeRegistry } from "../themes/index.ts";
 
-export function ThemeToggle() {
+interface ThemeToggleProps {
+	placement?: "above" | "below";
+	size?: "sm" | "md" | "lg";
+	className?: string;
+}
+
+export function ThemeToggle({
+	placement = "above",
+	size = "sm",
+	className,
+}: ThemeToggleProps) {
 	const { themeName, modePreference, setThemeName, setMode } = useTheme();
 	const current = themeRegistry[themeName];
 
@@ -14,15 +24,16 @@ export function ThemeToggle() {
 	return (
 		<DropdownMenu
 			button={{
-				label: "Theme",
-				tooltip: "Theme",
+				label: `Theme: ${current.label}`,
+				tooltip: `Theme (${current.label})`,
 				icon: <Icon icon={Palette} size="sm" />,
 				variant: "ghost",
 				isIconOnly: true,
-				size: "sm",
+				size,
+				className,
 			}}
 			hasChevron={false}
-			placement="above"
+			placement={placement}
 			menuWidth={240}
 			items={[
 				{

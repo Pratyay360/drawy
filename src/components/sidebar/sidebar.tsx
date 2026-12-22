@@ -15,7 +15,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { FileText, Library, PenTool, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect } from "react";
+import { type MouseEvent, useCallback, useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useSidebarStore } from "#/stores/sidebar";
 import {
 	canvasesQueryOptions,
@@ -61,8 +62,12 @@ function SidebarNewCanvasButton({
 }
 
 export function Sidebar() {
-	const isCollapsed = useSidebarStore((s) => s.isCollapsed);
-	const setIsCollapsed = useSidebarStore((s) => s.setIsCollapsed);
+	const { isCollapsed, setIsCollapsed } = useSidebarStore(
+		useShallow((s) => ({
+			isCollapsed: s.isCollapsed,
+			setIsCollapsed: s.setIsCollapsed,
+		})),
+	);
 	const { id: currentCanvasId } = useParams({ strict: false });
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
@@ -92,7 +97,7 @@ export function Sidebar() {
 		onSuccess: (_data, canvasId) => {
 			invalidateCanvases();
 			if (canvasId === currentCanvasId) {
-				void navigate({ to: "/" });
+				void navigate({ to: "/drawings" });
 			}
 		},
 		onError: (error) => console.error("Failed to delete canvas:", error),
@@ -120,7 +125,7 @@ export function Sidebar() {
 		createMutation.mutate(title);
 	}
 
-	function handleDeleteCanvas(canvasId: string, event: React.MouseEvent) {
+	function handleDeleteCanvas(canvasId: string, event: MouseEvent) {
 		event.preventDefault();
 		event.stopPropagation();
 		deleteMutation.mutate(canvasId);

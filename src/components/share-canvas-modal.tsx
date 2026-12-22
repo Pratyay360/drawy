@@ -13,6 +13,7 @@ import { Token } from "@astryxdesign/core/Token";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, Share2, UserPlus, UserX } from "lucide-react";
 import { useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useUIStore } from "#/stores/ui";
 import {
 	availableUsersQueryOptions,
@@ -23,22 +24,43 @@ import {
 } from "../services/canvases";
 
 export function ShareCanvasModal() {
-	const isOpen = useUIStore((s) => s.shareModal.isOpen);
-	const canvasId = useUIStore((s) => s.shareModal.canvasId);
-	const owner = useUIStore((s) => s.shareModal.owner);
-	const isOwner = useUIStore((s) => s.shareModal.isOwner);
-	const sharedWith = useUIStore((s) => s.shareModal.sharedWith);
-	const isPublic = useUIStore((s) => s.shareModal.isPublic);
-	const targetUser = useUIStore((s) => s.shareModal.targetUser);
-	const errorMsg = useUIStore((s) => s.shareModal.errorMsg);
-	const copied = useUIStore((s) => s.shareModal.copied);
-	const publicCopied = useUIStore((s) => s.shareModal.publicCopied);
-	const closeShareCanvas = useUIStore((s) => s.closeShareCanvas);
-	const setShareTargetUser = useUIStore((s) => s.setShareTargetUser);
-	const setShareIsPublic = useUIStore((s) => s.setShareIsPublic);
-	const setShareErrorMsg = useUIStore((s) => s.setShareErrorMsg);
-	const setShareCopied = useUIStore((s) => s.setShareCopied);
-	const setSharePublicCopied = useUIStore((s) => s.setSharePublicCopied);
+	const {
+		isOpen,
+		canvasId,
+		owner,
+		isOwner,
+		sharedWith,
+		isPublic,
+		targetUser,
+		errorMsg,
+		copied,
+		publicCopied,
+		closeShareCanvas,
+		setShareTargetUser,
+		setShareIsPublic,
+		setShareErrorMsg,
+		setShareCopied,
+		setSharePublicCopied,
+	} = useUIStore(
+		useShallow((s) => ({
+			isOpen: s.shareModal.isOpen,
+			canvasId: s.shareModal.canvasId,
+			owner: s.shareModal.owner,
+			isOwner: s.shareModal.isOwner,
+			sharedWith: s.shareModal.sharedWith,
+			isPublic: s.shareModal.isPublic,
+			targetUser: s.shareModal.targetUser,
+			errorMsg: s.shareModal.errorMsg,
+			copied: s.shareModal.copied,
+			publicCopied: s.shareModal.publicCopied,
+			closeShareCanvas: s.closeShareCanvas,
+			setShareTargetUser: s.setShareTargetUser,
+			setShareIsPublic: s.setShareIsPublic,
+			setShareErrorMsg: s.setShareErrorMsg,
+			setShareCopied: s.setShareCopied,
+			setSharePublicCopied: s.setSharePublicCopied,
+		})),
+	);
 	const queryClient = useQueryClient();
 
 	const { data: availableUsers = [] } = useQuery({
@@ -198,8 +220,6 @@ export function ShareCanvasModal() {
 							</VStack>
 
 							<Divider />
-
-							{/* Public link section — read-only, no account needed */}
 							<VStack gap={2}>
 								<Switch
 									label="Anyone with the link can view"
@@ -208,11 +228,7 @@ export function ShareCanvasModal() {
 									onChange={(checked) => void handleTogglePublic(checked)}
 									isLoading={isTogglingPublic}
 									isDisabled={!isOwner}
-									disabledMessage={
-										!isOwner
-											? "Only the owner can manage link sharing."
-											: undefined
-									}
+									disabledMessage={!isOwner ? "aCCESS DENIED." : undefined}
 								/>
 								{isPublic && (
 									<HStack gap={2} align="center">
@@ -335,7 +351,7 @@ export function ShareCanvasModal() {
 									))}
 
 									{sharedWith.length === 0 && (
-										<Text type="supporting">Not shared with anyone yet.</Text>
+										<Text type="supporting">Not shared</Text>
 									)}
 								</VStack>
 							</VStack>

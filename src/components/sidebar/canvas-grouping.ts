@@ -11,7 +11,7 @@ export function groupCanvasesByDate(canvases: Canvas[]): CanvasGroup {
 
 	const grouped: CanvasGroup = { Today: [], Older: [] };
 
-	canvases.map((canvas) => {
+	canvases.forEach((canvas) => {
 		const canvasDate = new Date(canvas.updatedAt);
 		if (canvasDate >= today) {
 			grouped.Today.push(canvas);

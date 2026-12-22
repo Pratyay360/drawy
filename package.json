@@ -18,12 +18,12 @@
 		"db:migrate:remote": "cf d1 migrations apply 742b3269-aa91-4d1c-87e6-afaa50ac6664 --dir ./drizzle"
 	},
 	"dependencies": {
-		"@astryxdesign/cli": "^0.7.32",
-		"@astryxdesign/core": "^0.7.32",
-		"@astryxdesign/theme-matcha": "^0.7.32",
-		"@astryxdesign/theme-neutral": "^0.7.32",
-		"@astryxdesign/theme-stone": "^0.7.32",
-		"@astryxdesign/theme-y2k": "^0.7.32",
+		"@astryxdesign/cli": "^0.7.33",
+		"@astryxdesign/core": "^0.7.33",
+		"@astryxdesign/theme-matcha": "^0.7.33",
+		"@astryxdesign/theme-neutral": "^0.7.33",
+		"@astryxdesign/theme-stone": "^0.7.33",
+		"@astryxdesign/theme-y2k": "^0.7.33",
 		"@excalidraw/excalidraw": "^0.18.1",
 		"@microsoft/clarity": "^1.0.2",
 		"@modelcontextprotocol/client": "^2.6.0",
@@ -39,8 +39,8 @@
 		"@sentry/vite-plugin": "^11.29.0",
 		"@stylexjs/stylex": "^0.19.2",
 		"@tailwindcss/vite": "^4.3.5",
-		"@tanstack/ai": "^1.15.0",
-		"@tanstack/ai-mcp": "^1.5.0",
+		"@tanstack/ai": "^1.16.0",
+		"@tanstack/ai-mcp": "^1.5.1",
 		"@tanstack/ai-react": "^1.5.0",
 		"@tanstack/react-query": "^5.108.9",
 		"@tanstack/react-query-devtools": "^5.108.9",
@@ -50,10 +50,11 @@
 		"@tanstack/react-start": "^1.170.1",
 		"@tanstack/react-store": "^0.11.4",
 		"@tanstack/store": "^0.11.3",
+		"@xyflow/react": "^13.1.0",
 		"bun": "^1.5.0",
 		"drizzle-orm": "^0.45.4",
 		"lib0": "^0.2.121",
-		"lucide-react": "^1.94.0",
+		"lucide-react": "^1.96.0",
 		"mcp-handler": "^2.6.0",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
@@ -65,10 +66,10 @@
 		"y-protocols": "^1.0.7",
 		"yjs": "^13.6.33",
 		"zod": "^4.6.7",
-		"zustand": "^5.1.0"
+		"zustand": "^5.1.1"
 	},
 	"devDependencies": {
-		"@cloudflare/vite-plugin": "^2.2.2",
+		"@cloudflare/vite-plugin": "^2.2.3",
 		"@rolldown/plugin-babel": "^0.3.2",
 		"@tanstack/devtools-event-client": "^0.5.2",
 		"@tanstack/devtools-vite": "^0.8.8",
@@ -77,9 +78,9 @@
 		"@types/node": "^26.6.12",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
-		"@vitejs/plugin-react": "^6.3.1",
+		"@vitejs/plugin-react": "^6.4.0",
 		"babel-plugin-react-compiler": "^1.0.0",
-		"cf": "^1.2.0",
+		"cf": "^1.3.0",
 		"drizzle-kit": "^0.31.11",
 		"turbo": "^2.11.17",
 		"typescript": "^7.1.2",
@@ -88,7 +89,7 @@
 		"webmcp-types": "^0.2.1"
 	},
 	"overrides": {
-		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001"
 	},
 	"devEngines": {
 		"packageManager": {

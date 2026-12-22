@@ -71,7 +71,7 @@ const initialState = {
 	username: "",
 };
 
-export const useCanvasStore = create<CanvasState>((set) => ({
+export const useCanvasStore = create<CanvasState>((set, get) => ({
 	...initialState,
 
 	setCanvasData: (canvasData) => {
@@ -94,6 +94,7 @@ export const useCanvasStore = create<CanvasState>((set) => ({
 	setExcalidrawModule: (excalidrawModule) => set({ excalidrawModule }),
 	setModuleError: (moduleError) => set({ moduleError }),
 	setSaveStatus: (saveStatus) => {
+		if (get().saveStatus === saveStatus) return;
 		set({ saveStatus });
 		emitDevtoolsEvent("canvas-action", {
 			action: "set-save-status",

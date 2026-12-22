@@ -3,7 +3,7 @@ const DEFAULT_SITE_URL = "https://drawy.pratyay.online";
 
 export const SITE_NAME = "Drawy";
 
-export const SITE_DESCRIPTION = "Drawy — a collaborative drawing workspace.";
+export const SITE_DESCRIPTION = "Drawy, a collaborative drawing workspace.";
 
 /** 1200x630 share image served from `public/`. */
 export const DEFAULT_OG_IMAGE = "/og-image.png";

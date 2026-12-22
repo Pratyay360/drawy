@@ -9,6 +9,7 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Coffee, LogOut, Mail, Star } from "lucide-react";
 import { memo, useEffect, useState } from "react";
 import { WebsiteCarbonBadge } from "react-websitecarbon-badge";
+import { useShallow } from "zustand/react/shallow";
 import {
 	BUY_ME_A_COFFEE_URL,
 	CONTACT_URL,
@@ -18,10 +19,6 @@ import { useTheme } from "#/hooks/usetheme";
 import { getCurrentUser, logout } from "#/lib/session";
 import { useSidebarStore } from "#/stores/sidebar";
 
-/**
- * WebsiteCarbonBadge runs its fetch inside `useEffect(..., [props])`, so any
- * parent re-render would re-fetch unless props are memoized.
- */
 const MemoizedWebsiteCarbonBadge = memo(WebsiteCarbonBadge);
 
 function isPublicCarbonUrl(loc: Location): boolean {
@@ -48,10 +45,14 @@ function isPublicCarbonUrl(loc: Location): boolean {
 export function SidebarFooter() {
 	const router = useRouter();
 	const navigate = useNavigate();
-	const user = useSidebarStore((s) => s.user);
-	const setUser = useSidebarStore((s) => s.setUser);
-	const signingOut = useSidebarStore((s) => s.signingOut);
-	const setSigningOut = useSidebarStore((s) => s.setSigningOut);
+	const { user, setUser, signingOut, setSigningOut } = useSidebarStore(
+		useShallow((s) => ({
+			user: s.user,
+			setUser: s.setUser,
+			signingOut: s.signingOut,
+			setSigningOut: s.setSigningOut,
+		})),
+	);
 	const { isCollapsed } = useSideNavCollapse();
 	const { mode } = useTheme();
 	// The carbon badge needs a publicly reachable URL and styled-components
@@ -98,7 +99,6 @@ export function SidebarFooter() {
 			await router.invalidate();
 			await navigate({ to: "/login" });
 		} catch {
-			// Ignore logout errors
 		} finally {
 			setSigningOut(false);
 		}

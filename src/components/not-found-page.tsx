@@ -23,7 +23,7 @@ export function NotFoundPage() {
 							<HStack align="center" gap={3} wrap="wrap">
 								<Button
 									label="Go to your drawings"
-									href="/"
+									href="/drawings"
 									variant="primary"
 								/>
 								<Button

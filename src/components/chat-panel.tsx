@@ -126,7 +126,7 @@ export function ChatPanel({
 	useEffect(() => {
 		const el = listRef.current;
 		if (el) el.scrollTop = el.scrollHeight;
-	}, [messages]);
+	}, []);
 
 	function handleSend() {
 		const text = draft.trim();
@@ -176,7 +176,7 @@ export function ChatPanel({
 							>
 								<HStack gap={2} align="center">
 									<span
-										className="inline-block h-2 w-2 shrink-0 rounded-full"
+										className="inline-block size-2 shrink-0 rounded-full"
 										style={{ backgroundColor: message.color }}
 									/>
 									<Text weight="medium" maxLines={1}>
@@ -185,7 +185,7 @@ export function ChatPanel({
 									</Text>
 									<Text type="supporting">{formatTime(message.at)}</Text>
 								</HStack>
-								<Text className="whitespace-pre-wrap break-words">
+								<Text className="whitespace-pre-wrap wrap-break-word">
 									{message.text}
 								</Text>
 							</div>
@@ -209,7 +209,7 @@ export function ChatPanel({
 						setDraft(value);
 						if (value.trim()) realtimeRef.current?.sendTyping();
 					}}
-					onKeyDown={(e: React.KeyboardEvent) => {
+					onKeyDown={(e) => {
 						if (e.key === "Enter" && !e.shiftKey) {
 							e.preventDefault();
 							handleSend();

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { isThemeName, type ThemeName, themeRegistry } from "../themes/index.ts";
 
 export type ColorMode = "light" | "dark";
-/** Persisted preference — "system" follows the OS and resolves to light/dark. */
 export type ModePreference = ColorMode | "system";
 
 const STORAGE_KEY = "drawy-theme";

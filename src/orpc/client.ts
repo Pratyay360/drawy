@@ -36,7 +36,9 @@ const getORPCClient = createIsomorphicFn()
 				request.signal.addEventListener(
 					"abort",
 					() => controller.abort(request.signal.reason),
-					{ once: true },
+					{
+						once: true,
+					},
 				);
 				return fetch(request, { ...init, signal: controller.signal }).finally(
 					() => clearTimeout(timeout),

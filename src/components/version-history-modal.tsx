@@ -9,6 +9,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { History, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useUIStore } from "#/stores/ui";
 import {
 	canvasKeys,
@@ -28,9 +29,13 @@ function formatVersionDate(iso: string): string {
 }
 
 export function VersionHistoryModal() {
-	const isOpen = useUIStore((s) => s.versionModal.isOpen);
-	const canvasId = useUIStore((s) => s.versionModal.canvasId);
-	const closeVersionHistory = useUIStore((s) => s.closeVersionHistory);
+	const { isOpen, canvasId, closeVersionHistory } = useUIStore(
+		useShallow((s) => ({
+			isOpen: s.versionModal.isOpen,
+			canvasId: s.versionModal.canvasId,
+			closeVersionHistory: s.closeVersionHistory,
+		})),
+	);
 	const queryClient = useQueryClient();
 
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -109,11 +114,6 @@ export function VersionHistoryModal() {
 				content={
 					<LayoutContent padding={4}>
 						<VStack gap={3}>
-							<Text type="supporting">
-								Snapshots are recorded automatically every few minutes while you
-								edit. Restoring replaces the current canvas.
-							</Text>
-							<Divider />
 							{isLoading ? (
 								<HStack gap={2} align="center">
 									<Spinner size="sm" />

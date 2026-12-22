@@ -23,6 +23,8 @@ import { normalizeUsername, usernameError } from "#/lib/username";
 
 type Mode = "signin" | "signup";
 
+const SAFE_PATH_BASE = "http://localhost";
+
 function getSafeNextPath(value: unknown): string | undefined {
 	if (typeof value !== "string") return undefined;
 	if (value.length === 0 || value.length > 4096) return undefined;
@@ -33,18 +35,17 @@ function getSafeNextPath(value: unknown): string | undefined {
 	) {
 		return undefined;
 	}
-	for (let index = 0; index < value.length; index++) {
-		const code = value.charCodeAt(index);
-		if (code < 0x20 || code === 0x7f) return undefined;
-	}
+	// if (/[\x00-\x1f\x7f]/.test(value)) return undefined;
+
+	let url: URL;
 	try {
-		const url = new URL(value, "https://drawy.invalid");
-		if (url.origin !== "https://drawy.invalid") return undefined;
-		if (url.pathname === "/login") return undefined;
-		return `${url.pathname}${url.search}${url.hash}`;
+		url = new URL(value, SAFE_PATH_BASE);
 	} catch {
 		return undefined;
 	}
+	if (url.origin !== SAFE_PATH_BASE) return undefined;
+	if (url.pathname === "/login") return undefined;
+	return `${url.pathname}${url.search}${url.hash}`;
 }
 
 export const Route = createFileRoute("/login")({
@@ -64,7 +65,7 @@ export const Route = createFileRoute("/login")({
 		const user = await getCurrentUser();
 		if (user) {
 			if (search.next) throw redirect({ href: search.next });
-			throw redirect({ to: "/" });
+			throw redirect({ to: "/drawings" });
 		}
 	},
 	component: LoginPage,
@@ -84,10 +85,11 @@ function LoginPage() {
 	const [usernameTouched, setUsernameTouched] = useState(false);
 	const [submitAttempted, setSubmitAttempted] = useState(false);
 
-	function switchMode(next: Mode) {
-		setMode(next);
+	function switchMode(newMode: Mode) {
+		setMode(newMode);
 		setError(null);
 		setPassword("");
+		setSubmitAttempted(false);
 	}
 
 	const usernameInvalid = usernameError(username);
@@ -95,13 +97,12 @@ function LoginPage() {
 		(usernameTouched || submitAttempted) && usernameInvalid;
 
 	async function handleSubmit() {
+		if (busy) return;
 		setBusy(true);
 		setError(null);
 		setSubmitAttempted(true);
 
-		const invalidUsername = usernameError(username);
-		if (invalidUsername) {
-			setError(invalidUsername);
+		if (usernameError(username)) {
 			setBusy(false);
 			return;
 		}
@@ -118,7 +119,7 @@ function LoginPage() {
 			if (next) {
 				window.location.assign(next);
 			} else {
-				await navigate({ to: "/" });
+				await navigate({ to: "/drawings" });
 			}
 		} catch (cause) {
 			setError(
@@ -169,10 +170,7 @@ function LoginPage() {
 										htmlName="username"
 										autoComplete="username"
 										value={username}
-										onChange={(value) => {
-											setUsername(value);
-											setUsernameTouched(true);
-										}}
+										onChange={setUsername}
 										onBlur={() => setUsernameTouched(true)}
 										onEnter={handleSubmit}
 										hasAutoFocus
@@ -181,10 +179,7 @@ function LoginPage() {
 										isRequired
 										status={
 											showUsernameError
-												? {
-														type: "error",
-														message: usernameInvalid,
-													}
+												? { type: "error", message: usernameInvalid }
 												: undefined
 										}
 									/>
@@ -227,7 +222,7 @@ function LoginPage() {
 								/>
 								{mode === "signup" && (
 									<Text as="p" size="sm" type="supporting">
-										By creating an account, You agree to our{" "}
+										By creating an account, you agree to our{" "}
 										<Link href="/terms" isStandalone>
 											Terms of Service
 										</Link>{" "}

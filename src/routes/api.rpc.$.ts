@@ -3,8 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getCurrentUser } from "#/lib/session";
 
 async function handle({ request }: { request: Request }) {
-	// The Worker owns authentication (the session lives in request cookies);
-	// the Durable Object owns the oRPC router and all of its procedures.
 	const user = await getCurrentUser();
 	const body =
 		request.method === "GET" || request.method === "HEAD"

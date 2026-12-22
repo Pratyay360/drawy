@@ -13,121 +13,112 @@ import { getMcpConsentDetails } from "#/lib/mcp-oauth";
 import { NOINDEX_META, socialMeta } from "#/lib/site";
 
 export const Route = createFileRoute("/oauth/consent")({
-	head: () => ({
-		meta: [
-			...socialMeta({
-				title: "Authorize app — Drawy",
-				description: "Authorize an app to access Drawy on your behalf.",
-				path: "/oauth/consent",
-			}),
-			NOINDEX_META,
-		],
-	}),
-	beforeLoad: async ({ location }) => {
-		const details = await getMcpConsentDetails({
-			data: { search: location.searchStr },
-		});
-		if (details.kind === "unauthenticated") {
-			throw redirect({
-				to: "/login",
-				search: { next: location.href },
-			});
-		}
-		if (details.kind === "redirect") {
-			throw redirect({ href: details.redirectUrl });
-		}
-		return { details };
-	},
-	component: McpConsentPage,
+  head: () => ({
+    meta: [
+      ...socialMeta({
+        title: "Drawy mCP",
+        description: "Authorize an app to access Drawy on your behalf.",
+        path: "/oauth/consent",
+      }),
+      NOINDEX_META,
+    ],
+  }),
+  beforeLoad: async ({ location }) => {
+    const details = await getMcpConsentDetails({
+      data: { search: location.searchStr },
+    });
+    if (details.kind === "unauthenticated") {
+      throw redirect({
+        to: "/login",
+        search: { next: location.href },
+      });
+    }
+    if (details.kind === "redirect") {
+      throw redirect({ href: details.redirectUrl });
+    }
+    return { details };
+  },
+  component: McpConsentPage,
 });
 
 function McpConsentPage() {
-	const { details } = Route.useRouteContext();
+  const { details } = Route.useRouteContext();
 
-	if (details.kind === "error") {
-		return (
-			<VStack gap={0} height="100dvh">
-				<StackItem size="fill">
-					<Center height="100%" padding={4} width="100%">
-						<Card width="100%" maxWidth={420} padding={6}>
-							<VStack gap={4}>
-								<Heading level={1}>Authorization request rejected</Heading>
-								<Text>{details.message}</Text>
-								<Link href="/" isStandalone>
-									Back to Drawy
-								</Link>
-							</VStack>
-						</Card>
-					</Center>
-				</StackItem>
-				<SiteFooter />
-			</VStack>
-		);
-	}
+  if (details.kind === "error") {
+    return (
+      <VStack gap={0} height="100dvh">
+        <StackItem size="fill">
+          <Center height="100%" padding={4} width="100%">
+            <Card width="100%" maxWidth={420} padding={6}>
+              <VStack gap={4}>
+                <Heading level={1}>Authorization request rejected</Heading>
+                <Text>{details.message}</Text>
+                <Link href="/" isStandalone>
+                  Back to Drawy
+                </Link>
+              </VStack>
+            </Card>
+          </Center>
+        </StackItem>
+        <SiteFooter />
+      </VStack>
+    );
+  }
 
-	return (
-		<VStack gap={0} height="100dvh">
-			<StackItem size="fill">
-				<Center height="100%" padding={4} width="100%">
-					<Card width="100%" maxWidth={420} padding={6}>
-						<form method="post" action="/oauth/authorize">
-							{Object.entries(details.params).map(([name, value], index) => (
-								<input
-									key={`${name}-${index}`}
-									type="hidden"
-									name={name}
-									value={value}
-								/>
-							))}
-							<VStack gap={5}>
-								<VStack gap={1} hAlign="center">
-									<Icon icon={PenTool} size="lg" />
-									<Heading level={1}>Authorize {details.clientName}</Heading>
-									<Text type="supporting">Signed in as {details.username}</Text>
-								</VStack>
+  return (
+    <VStack gap={0} height="100dvh">
+      <StackItem size="fill">
+        <Center height="100%" padding={4} width="100%">
+          <Card width="100%" maxWidth={420} padding={6}>
+            <form method="post" action="/oauth/authorize">
+              {Object.entries(details.params).map(([name, value]) => (
+                <input key={name} type="hidden" name={name} value={value} />
+              ))}
+              <VStack gap={5}>
+                <VStack gap={1} hAlign="center">
+                  <Icon icon={PenTool} size="lg" />
+                  <Heading level={1}>Authorize {details.clientName}</Heading>
+                  <Text type="supporting">Signed in as {details.username}</Text>
+                </VStack>
 
-								<Card variant="muted" padding={4}>
-									<HStack gap={3} align="start">
-										<Icon icon={ShieldCheck} size="md" />
-										<StackItem size="fill">
-											<VStack gap={2}>
-												<Text>
-													{details.clientName} is requesting access to your
-													Drawy canvases through MCP. It will be able to read
-													and change canvases your account can access.
-												</Text>
-												<Text type="supporting">
-													After approval you will return to{" "}
-													{details.redirectHost}.
-												</Text>
-											</VStack>
-										</StackItem>
-									</HStack>
-								</Card>
+                <Card variant="muted" padding={4}>
+                  <HStack gap={3} align="start">
+                    <Icon icon={ShieldCheck} size="md" />
+                    <StackItem size="fill">
+                      <VStack gap={2}>
+                        <Text>
+                          {details.clientName} is requesting access to your Drawy canvases through
+                          MCP.
+                        </Text>
+                        <Text type="supporting">Redirect to: {details.redirectHost}.</Text>
+                      </VStack>
+                    </StackItem>
+                  </HStack>
+                </Card>
 
-								<VStack gap={2}>
-									<Button
-										type="submit"
-										name="decision"
-										value="approve"
-										label="Authorize"
-										width="100%"
-									/>
-									<Button
-										type="submit"
-										name="decision"
-										value="deny"
-										label="Cancel"
-										variant="ghost"
-										width="100%"
-									/>
-								</VStack>
-							</VStack>
-						</form>
-					</Card>
-				</Center>
-			</StackItem>
-			<SiteFooter />
-		</VStack>
-	);
+                <VStack gap={2}>
+                  <Button
+                    type="submit"
+                    name="decision"
+                    value="approve"
+                    label="Authorize"
+                    width="100%"
+                  />
+                  <Button
+                    type="submit"
+                    name="decision"
+                    value="deny"
+                    label="Cancel"
+                    variant="ghost"
+                    width="100%"
+                  />
+                </VStack>
+              </VStack>
+            </form>
+          </Card>
+        </Center>
+      </StackItem>
+      <SiteFooter />
+    </VStack>
+  );
 }

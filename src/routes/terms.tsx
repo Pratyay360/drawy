@@ -126,9 +126,9 @@ function TermsPage() {
 					occurs under Your Account.
 				</Text>
 				<Text as="p">
-					You must notify Us promptly at{" "}
-					<Link isExternalLink href="mailto:pratyaymustafi@outlook.com">
-						pratyaymustafi@outlook.com
+					You must notify Us promptly through{" "}
+					<Link isExternalLink href={CONTACT_URL}>
+						Our contact form
 					</Link>{" "}
 					if You believe Your Account has been accessed without authorization.
 					We are not liable for any loss or damage arising from Your failure to
@@ -356,14 +356,6 @@ function TermsPage() {
 					If You have any questions about these Terms, You can contact Us:
 				</Text>
 				<ul className="list-disc ps-5 space-y-2">
-					<li className="space-y-2">
-						<Text as="p">
-							By email:{" "}
-							<Link isExternalLink href="mailto:pratyaymustafi@outlook.com">
-								pratyaymustafi@outlook.com
-							</Link>
-						</Text>
-					</li>
 					<li className="space-y-2">
 						<Text as="p">
 							By visiting this page on Our Website:{" "}

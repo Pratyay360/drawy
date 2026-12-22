@@ -1,9 +1,8 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Icon } from "@astryxdesign/core/Icon";
-import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout";
-import { HStack, VStack } from "@astryxdesign/core/Stack";
-import { Text } from "@astryxdesign/core/Text";
+import { Layout, LayoutFooter } from "@astryxdesign/core/Layout";
+import { HStack } from "@astryxdesign/core/Stack";
 import { Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -55,19 +54,6 @@ export function UpdatePrompt() {
 								if (!installing) handleLater();
 							}}
 						/>
-					}
-					content={
-						<LayoutContent padding={4}>
-							<VStack gap={2}>
-								<Text>
-									A new version of Drawy is available. Update to{" "}
-									{update.version}?
-								</Text>
-								{update.notes ? (
-									<Text type="supporting">{update.notes}</Text>
-								) : null}
-							</VStack>
-						</LayoutContent>
 					}
 					footer={
 						<LayoutFooter hasDivider padding={4}>

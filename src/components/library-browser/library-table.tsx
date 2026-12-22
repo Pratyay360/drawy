@@ -116,30 +116,28 @@ export function LibraryTable({
 					const saved = savedById.get(library.id);
 					const saving = savingId === library.id;
 					return (
-						<div
-							onClick={(e) => e.stopPropagation()}
-							onKeyDown={(e) => e.stopPropagation()}
-						>
-							<Button
-								label={saved ? `${libraryItemCount(saved)} items` : "Save"}
-								variant="ghost"
-								size="sm"
-								icon={
-									saving ? (
-										<Spinner size="sm" />
-									) : saved ? (
-										<Icon icon={BookmarkCheck} size="sm" />
-									) : (
-										<Icon icon={BookmarkPlus} size="sm" />
-									)
-								}
-								isLoading={saving}
-								onClick={() => onToggleSave(library)}
-								tooltip={
-									saved ? `Remove ${library.name}` : `Save ${library.name}`
-								}
-							/>
-						</div>
+						<Button
+							label={saved ? `${libraryItemCount(saved)} items` : "Save"}
+							variant="ghost"
+							size="sm"
+							icon={
+								saving ? (
+									<Spinner size="sm" />
+								) : saved ? (
+									<Icon icon={BookmarkCheck} size="sm" />
+								) : (
+									<Icon icon={BookmarkPlus} size="sm" />
+								)
+							}
+							isLoading={saving}
+							onClick={(event) => {
+								event.stopPropagation();
+								onToggleSave(library);
+							}}
+							tooltip={
+								saved ? `Remove ${library.name}` : `Save ${library.name}`
+							}
+						/>
 					);
 				},
 			},

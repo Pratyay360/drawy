@@ -1,6 +1,8 @@
 # AGENTS.md
 
-Project-specific guidance for AI coding agents.
+Project specific guidance for AI coding agents.
+
+[astyrisk-ui](https://astryx.atmeta.com/llms.txt)
 
 [yjs](https://docs.yjs.dev/~gitbook/mcp)
 

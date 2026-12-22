@@ -26,7 +26,7 @@ import {
 	subscribeCanvasListUpdates,
 } from "../../services/canvases";
 
-export const Route = createFileRoute("/_authenticated/")({
+export const Route = createFileRoute("/_authenticated/drawings")({
 	head: () => ({
 		meta: [{ title: "Your drawings — Drawy" }, NOINDEX_META],
 	}),
@@ -296,7 +296,7 @@ function Home() {
 				actionVariant="destructive"
 				isActionLoading={deletingId !== null}
 				onAction={() => {
-					if (pendingDelete) void handleDelete(pendingDelete.id);
+					if (pendingDelete) handleDelete(pendingDelete.id);
 				}}
 			/>
 		</AppShell>
